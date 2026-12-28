@@ -1,0 +1,421 @@
+.about {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  background-color: #000000;
+  color: #f2f0eb;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+.about-stage {
+  position: relative;
+  width: var(--stage-w);
+  min-height: var(--stage-h);
+  margin-left: var(--stage-x);
+  margin-top: var(--stage-y);
+}
+
+/* Red line (64..108, y=59) + ABOUT ME (128, 50) */
+.about-label-row {
+  position: absolute;
+  left: calc(64px * var(--scale));
+  top: calc(50px * var(--scale));
+  display: inline-flex;
+  align-items: center;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.about-label-line {
+  display: inline-block;
+  width: calc(44px * var(--scale));
+  height: calc(3px * var(--scale));
+  margin-right: calc(20px * var(--scale));
+  background-color: #ff2e3e;
+  flex-shrink: 0;
+}
+
+.about-label-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: calc(15px * var(--scale));
+  line-height: 1;
+  letter-spacing: calc(3px * var(--scale));
+  color: #ff2e3e;
+  white-space: nowrap;
+}
+
+/* WHO AM I? (64, 120) */
+.about-heading-wrap {
+  position: absolute;
+  left: calc(64px * var(--scale));
+  top: calc(120px * var(--scale));
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.about-heading {
+  font-family: 'Inter', sans-serif;
+  font-weight: 900;
+  font-size: calc(76px * var(--scale));
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: #f2f0eb;
+  white-space: nowrap;
+}
+
+/* Intro block (x 64..480, y 232..622 => width 416, height 390) */
+.about-intro-block {
+  position: absolute;
+  left: calc(64px * var(--scale));
+  top: calc(232px * var(--scale));
+  width: calc(416px * var(--scale));
+  height: calc(390px * var(--scale));
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* 1. Bold paragraph at 86, 234 with 4px red bar at x=64 */
+.about-lead-wrap {
+  position: relative;
+  padding-left: calc(22px * var(--scale));
+  padding-top: calc(2px * var(--scale));
+}
+
+.about-lead-bar {
+  position: absolute;
+  left: 0;
+  top: calc(4px * var(--scale));
+  bottom: calc(4px * var(--scale));
+  width: calc(4px * var(--scale));
+  background-color: #ff2e3e;
+}
+
+.about-lead {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: calc(20px * var(--scale));
+  line-height: calc(28px * var(--scale));
+  color: #f2f0eb;
+}
+
+/* 2. Normal paragraph at 64, 356 (relative to y=232 => top 124px) */
+.about-body {
+  position: absolute;
+  left: 0;
+  top: calc(124px * var(--scale));
+  width: calc(416px * var(--scale));
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: calc(16px * var(--scale));
+  line-height: calc(25px * var(--scale));
+  color: #c8c6c2;
+}
+
+/* 3. Three columns from y=512 (relative to y=232 => top 280px), centred at x=130, 278, 426 */
+.about-pillars {
+  position: absolute;
+  left: 0;
+  top: calc(280px * var(--scale));
+  width: calc(416px * var(--scale));
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.about-pillar-item {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.pillar-divider {
+  position: absolute;
+  left: 0;
+  top: calc(8px * var(--scale));
+  bottom: calc(4px * var(--scale));
+  width: 1px;
+  background-color: rgba(242, 240, 235, 0.14);
+}
+
+.pillar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.pillar-icon-box {
+  width: calc(56px * var(--scale));
+  height: calc(56px * var(--scale));
+  border-radius: calc(12px * var(--scale));
+  background-color: rgba(120, 24, 36, 0.25);
+  border: 1px solid #3c141a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: calc(12px * var(--scale));
+}
+
+.pillar-icon {
+  width: calc(24px * var(--scale));
+  height: calc(24px * var(--scale));
+  color: #ff2e3e;
+}
+
+.pillar-title {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: calc(15px * var(--scale));
+  line-height: 1.2;
+  color: #f2f0eb;
+  margin-bottom: calc(4px * var(--scale));
+}
+
+.pillar-subtitle {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: calc(12px * var(--scale));
+  line-height: 1.3;
+  color: #969490;
+  white-space: nowrap;
+}
+
+/* Code editor (x 510..1216, y 90..650 => width 706, height 560) */
+.about-editor-wrap {
+  position: absolute;
+  left: calc(510px * var(--scale));
+  top: calc(90px * var(--scale));
+  width: calc(706px * var(--scale));
+  height: calc(560px * var(--scale));
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.about-editor {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(16px * var(--scale));
+  background-color: #0e0a0b;
+  border: 2px solid #781824;
+  overflow: hidden;
+}
+
+.editor-titlebar {
+  position: relative;
+  width: 100%;
+  height: calc(56px * var(--scale));
+}
+
+.editor-dots {
+  position: absolute;
+  left: calc(26px * var(--scale));
+  top: calc(22px * var(--scale));
+  display: flex;
+  align-items: center;
+  gap: calc(12px * var(--scale));
+}
+
+.editor-dot {
+  width: calc(14px * var(--scale));
+  height: calc(14px * var(--scale));
+  border-radius: 50%;
+}
+
+.dot-1 {
+  background-color: #ff2e3e;
+}
+
+.dot-2 {
+  background-color: #a81e2b;
+}
+
+.dot-3 {
+  background-color: #5c1119;
+}
+
+.editor-filename {
+  position: absolute;
+  left: calc(130px * var(--scale));
+  top: calc(18px * var(--scale));
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  font-size: calc(19px * var(--scale));
+  line-height: 1;
+  color: #969490;
+}
+
+.editor-divider {
+  width: 100%;
+  height: 1px;
+  background-color: #3c141a;
+}
+
+.editor-code {
+  padding: calc(18px * var(--scale)) calc(30px * var(--scale));
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  font-size: calc(19px * var(--scale));
+  line-height: calc(31px * var(--scale));
+  white-space: pre;
+}
+
+.code-line {
+  min-height: calc(31px * var(--scale));
+  display: flex;
+  align-items: center;
+}
+
+.code-line--red {
+  color: #ff2e3e;
+}
+
+.code-line--white {
+  color: #f2f0eb;
+}
+
+.code-line--grey {
+  color: #969490;
+}
+
+.code-caret {
+  display: inline-block;
+  width: calc(10px * var(--scale));
+  height: calc(22px * var(--scale));
+  background-color: #ff2e3e;
+  margin-left: calc(2px * var(--scale));
+  vertical-align: middle;
+}
+
+/* Mobile (<768px): one column, code font ~12px, no horizontal scrolling */
+.about--mobile {
+  padding: 48px 20px 56px;
+}
+
+.about--mobile .about-stage {
+  width: 100%;
+  min-height: auto;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.about--mobile .about-label-row,
+.about--mobile .about-heading-wrap,
+.about--mobile .about-intro-block,
+.about--mobile .about-editor-wrap {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 100%;
+  height: auto;
+}
+
+.about--mobile .about-label-line {
+  width: 32px;
+  height: 2.5px;
+  margin-right: 12px;
+}
+
+.about--mobile .about-label-text {
+  font-size: 12px;
+  letter-spacing: 2.5px;
+}
+
+.about--mobile .about-heading {
+  font-size: clamp(36px, 11vw, 52px);
+}
+
+.about--mobile .about-lead-wrap {
+  padding-left: 16px;
+  margin-bottom: 14px;
+}
+
+.about--mobile .about-lead-bar {
+  width: 3px;
+}
+
+.about--mobile .about-lead {
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.about--mobile .about-body {
+  position: static;
+  width: 100%;
+  font-size: 14px;
+  line-height: 22px;
+  margin-bottom: 20px;
+}
+
+.about--mobile .about-pillars {
+  position: static;
+  width: 100%;
+  gap: 8px;
+}
+
+.about--mobile .pillar-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+.about--mobile .pillar-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.about--mobile .pillar-title {
+  font-size: 13px;
+}
+
+.about--mobile .pillar-subtitle {
+  font-size: 10.5px;
+  white-space: normal;
+}
+
+.about--mobile .about-editor {
+  height: auto;
+  min-height: 360px;
+  border-radius: 12px;
+}
+
+.about--mobile .editor-titlebar {
+  height: 42px;
+}
+
+.about--mobile .editor-dots {
+  left: 16px;
+  top: 15px;
+  gap: 8px;
+}
+
+.about--mobile .editor-dot {
+  width: 10px;
+  height: 10px;
+}
+
+.about--mobile .editor-filename {
+  left: 74px;
+  top: 13px;
+  font-size: 13px;
+}
+
+.about--mobile .editor-code {
+  padding: 14px 16px 20px;
+  font-size: 12px;
+  line-height: 20px;
+  overflow-x: hidden;
+}
+
+.about--mobile .code-line {
+  min-height: 20px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.about--mobile .code-caret {
+  width: 7px;
+  height: 14px;
+}

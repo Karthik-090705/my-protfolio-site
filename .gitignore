@@ -1,0 +1,9 @@
+reference/
+public/
+dist/
+node_modules/
+ABOUT_PROMPT_FINAL.md
+ABOUT_PROMPT.md
+PROMPT_FINAL.md
+PROMPT_v2.md
+PROMPT.md
