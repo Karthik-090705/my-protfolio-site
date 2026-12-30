@@ -1,6 +1,7 @@
 reference/
 public/
 dist/
+prompts/
 node_modules/
 ABOUT_PROMPT_FINAL.md
 ABOUT_PROMPT.md
