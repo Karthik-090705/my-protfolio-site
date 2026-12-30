@@ -1,0 +1,334 @@
+.services {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  background-color: #000000;
+  color: #f2f0eb;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+.svc-stage {
+  position: relative;
+  width: var(--stage-w);
+  min-height: var(--stage-h);
+  margin-left: var(--stage-x);
+  margin-top: var(--stage-y);
+}
+
+/* Header: Red line + SERVICES, WHAT I OFFER on left, subtitle on right */
+.svc-header {
+  position: absolute;
+  left: calc(62px * var(--scale));
+  right: calc(62px * var(--scale));
+  top: calc(56px * var(--scale));
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.svc-label-row {
+  display: inline-flex;
+  align-items: center;
+  margin-left: calc(2px * var(--scale));
+  margin-bottom: calc(10px * var(--scale));
+}
+
+.svc-label-line {
+  display: inline-block;
+  width: calc(44px * var(--scale));
+  height: calc(3px * var(--scale));
+  margin-right: calc(18px * var(--scale));
+  background-color: #ff2e3e;
+  flex-shrink: 0;
+}
+
+.svc-label-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: calc(15px * var(--scale));
+  line-height: 1;
+  letter-spacing: calc(3px * var(--scale));
+  color: #ff2e3e;
+}
+
+.svc-heading {
+  font-family: 'Inter', sans-serif;
+  font-weight: 900;
+  font-size: calc(64px * var(--scale));
+  line-height: 1;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.svc-heading-what {
+  color: #f2f0eb;
+}
+
+.svc-heading-offer {
+  color: #ff2e3e;
+}
+
+.svc-subtitle {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: calc(15px * var(--scale));
+  line-height: 1.4;
+  color: #969490;
+  padding-bottom: calc(6px * var(--scale));
+  white-space: nowrap;
+}
+
+/* Five vertical panels in a row */
+.svc-panels {
+  position: absolute;
+  left: calc(62px * var(--scale));
+  right: calc(62px * var(--scale));
+  top: calc(195px * var(--scale));
+  height: calc(455px * var(--scale));
+  display: flex;
+  gap: calc(14px * var(--scale));
+}
+
+.svc-panel {
+  position: relative;
+  height: 100%;
+  border-radius: calc(16px * var(--scale));
+  padding: calc(24px * var(--scale));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font-family: 'Inter', sans-serif;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: flex 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.svc-panel--closed {
+  flex: 1 1 0;
+  background-color: #0b0809;
+  border: 1.5px solid rgba(255, 46, 62, 0.28);
+  align-items: center;
+  text-align: center;
+}
+
+.svc-panel--closed:hover {
+  border-color: rgba(255, 46, 62, 0.6);
+}
+
+.svc-panel--open {
+  flex: 3.15 1 0;
+  background-color: #1f0a0d;
+  border: 1.5px solid #ff2e3e;
+  box-shadow: 0 0 28px rgba(255, 46, 62, 0.14);
+}
+
+.svc-panels--static .svc-panel {
+  flex: 1 1 0;
+}
+
+.svc-num {
+  font-weight: 700;
+  font-size: calc(13px * var(--scale));
+  letter-spacing: calc(1.5px * var(--scale));
+  color: #ff2e3e;
+}
+
+.svc-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(72px * var(--scale));
+  height: calc(72px * var(--scale));
+}
+
+.svc-icon-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.svc-short-label {
+  font-weight: 700;
+  font-size: calc(16px * var(--scale));
+  color: #f2f0eb;
+  white-space: nowrap;
+}
+
+.svc-open-body {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(12px * var(--scale));
+}
+
+.svc-title {
+  font-weight: 900;
+  font-size: calc(28px * var(--scale));
+  line-height: 1.15;
+  color: #f2f0eb;
+}
+
+.svc-desc {
+  font-weight: 400;
+  font-size: calc(14px * var(--scale));
+  line-height: calc(21px * var(--scale));
+  color: #c8c6c2;
+  max-width: calc(430px * var(--scale));
+}
+
+.svc-points {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(8px * var(--scale)) calc(18px * var(--scale));
+  margin-top: calc(4px * var(--scale));
+}
+
+.svc-point {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8px * var(--scale));
+  font-size: calc(13px * var(--scale));
+  color: #f2f0eb;
+}
+
+.svc-green-dot {
+  width: calc(7px * var(--scale));
+  height: calc(7px * var(--scale));
+  border-radius: 50%;
+  background-color: #4ade80;
+  flex-shrink: 0;
+}
+
+.svc-progress-track {
+  width: 100%;
+  height: 2px;
+  background-color: rgba(255, 46, 62, 0.22);
+  border-radius: 9999px;
+  overflow: hidden;
+  margin-top: calc(8px * var(--scale));
+}
+
+.svc-progress-fill {
+  height: 100%;
+  background-color: #ff2e3e;
+  transition: width 0.06s linear;
+}
+
+/* Mobile (<768px): stacked accordion */
+.services--mobile {
+  padding: 56px 20px 64px;
+}
+
+.services--mobile .svc-stage {
+  width: 100%;
+  min-height: auto;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.services--mobile .svc-header {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.services--mobile .svc-label-line {
+  width: 32px;
+  height: 2.5px;
+  margin-right: 12px;
+}
+
+.services--mobile .svc-label-text {
+  font-size: 12px;
+  letter-spacing: 2.5px;
+}
+
+.services--mobile .svc-heading {
+  font-size: clamp(32px, 10vw, 46px);
+}
+
+.services--mobile .svc-subtitle {
+  font-size: 13px;
+  white-space: normal;
+  padding-bottom: 0;
+}
+
+.services--mobile .svc-panels {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  height: auto;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.services--mobile .svc-panel {
+  flex: none;
+  width: 100%;
+  height: auto;
+  padding: 18px;
+  border-radius: 14px;
+  gap: 12px;
+}
+
+.services--mobile .svc-panel--closed {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 14px;
+}
+
+.services--mobile .svc-num {
+  font-size: 12px;
+}
+
+.services--mobile .svc-icon-wrap {
+  width: 44px;
+  height: 44px;
+}
+
+.services--mobile .svc-short-label {
+  font-size: 15px;
+}
+
+.services--mobile .svc-title {
+  font-size: 22px;
+}
+
+.services--mobile .svc-desc {
+  font-size: 13px;
+  line-height: 20px;
+  max-width: none;
+}
+
+.services--mobile .svc-points {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.services--mobile .svc-point {
+  font-size: 13px;
+}
+
+.services--mobile .svc-green-dot {
+  width: 7px;
+  height: 7px;
+}

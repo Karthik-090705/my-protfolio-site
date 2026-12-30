@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FaFacebookF, FaGithub, FaInstagram, FaLinkedinIn } from 'react-icons/fa';
-import { useSectionReplay } from '../hooks/useSectionReplay.js';
+import { useReplayOnView } from '../hooks/useReplayOnView.js';
 import { buildPortraitParticles, loadImage } from '../utils/portrait.js';
 import {
   BUILD_INS,
@@ -14,15 +14,6 @@ import {
 import SelectionOverlay from './SelectionOverlay.jsx';
 import './Hero.css';
 
-const NAV_ITEMS = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Education', href: '#education' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Contacts', href: '#contacts' },
-];
-
 const SOCIAL_LINKS = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com', Icon: FaLinkedinIn },
   { label: 'GitHub', href: 'https://github.com', Icon: FaGithub },
@@ -30,20 +21,25 @@ const SOCIAL_LINKS = [
   { label: 'Facebook', href: 'https://www.facebook.com', Icon: FaFacebookF },
 ];
 
-export default function Hero({ activeNav = '#home' }) {
-  const heroRef = useRef(null);
+function HeroContent({
+  active,
+  runId,
+  reducedMotion,
+  viewport,
+  isMobile,
+  scale,
+  stageW,
+  stageH,
+  stageX,
+  stageY,
+  particlesRef,
+  offscreenRef,
+  imgDataRef,
+  uint32Ref,
+  mouseRef,
+}) {
   const canvasRef = useRef(null);
-  const particlesRef = useRef([]);
-  const offscreenRef = useRef(null);
-  const imgDataRef = useRef(null);
-  const uint32Ref = useRef(null);
-
-  const mouseRef = useRef({ x: -9999, y: -9999, active: false });
-
-  // DOM refs for direct 60fps transform/opacity updates
   const introSkRef = useRef(null);
-  const navSkRef = useRef(null);
-  const navPillRef = useRef(null);
   const greetingRef = useRef(null);
   const headline1Ref = useRef(null);
   const headline2Ref = useRef(null);
@@ -53,146 +49,27 @@ export default function Hero({ activeNav = '#home' }) {
   const buttonRef = useRef(null);
   const socialColRef = useRef(null);
 
-  const [viewport, setViewport] = useState(() => ({
-    w: typeof window !== 'undefined' ? window.innerWidth : DESIGN_W,
-    h: typeof window !== 'undefined' ? window.innerHeight : DESIGN_H,
-  }));
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isTouch, setIsTouch] = useState(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window
-      : false
-  );
-  const [reducedMotion, setReducedMotion] = useState(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false
-  );
-
-  // Build-in overlays: removed from DOM after 5.4s
   const [overlayState, setOverlayState] = useState(null);
-  const { isActive: heroActive, visitCount: heroVisitCount } = useSectionReplay(
-    heroRef,
-    { reducedMotion }
-  );
 
-  const isMobile = viewport.w < 768;
-  const showPersistentExtraCursors = !isMobile && !isTouch && !reducedMotion;
-
-  // Proportional scale and stage offsets on 1280x720 design canvas
-  const scale = isMobile
-    ? 1
-    : Math.min(viewport.w / DESIGN_W, viewport.h / DESIGN_H);
-  const stageW = isMobile ? viewport.w : DESIGN_W * scale;
-  const stageH = isMobile ? viewport.h : DESIGN_H * scale;
-  const stageX = isMobile ? 0 : (viewport.w - stageW) / 2;
-  const stageY = isMobile ? 0 : (viewport.h - stageH) / 2;
-
-  useEffect(() => {
-    const onResize = () => {
-      setViewport({ w: window.innerWidth, h: window.innerHeight });
-    };
-    const mqMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const mqCoarse = window.matchMedia('(pointer: coarse)');
-    const onMotionChange = (e) => setReducedMotion(e.matches);
-    const onCoarseChange = (e) => setIsTouch(e.matches);
-
-    window.addEventListener('resize', onResize);
-    mqMotion.addEventListener('change', onMotionChange);
-    mqCoarse.addEventListener('change', onCoarseChange);
-    return () => {
-      window.removeEventListener('resize', onResize);
-      mqMotion.removeEventListener('change', onMotionChange);
-      mqCoarse.removeEventListener('change', onCoarseChange);
-    };
-  }, []);
-
-  // Load portrait & build particles (head centered at x=945 on desktop, centered top on mobile)
-  useEffect(() => {
-    let cancelled = false;
-    loadImage('/me.png')
-      .then((img) => {
-        if (cancelled) return;
-        const canvasW = isMobile ? Math.max(320, Math.round(viewport.w)) : DESIGN_W;
-        const canvasH = isMobile ? Math.max(560, Math.round(viewport.h)) : DESIGN_H;
-        const step = isMobile ? 6 : 4;
-        const headCenterX = isMobile ? Math.round(canvasW / 2) : 945;
-        const topY = isMobile ? 68 : 90;
-        const bottomY = isMobile ? Math.round(canvasH * 0.45) : 690;
-
-        particlesRef.current = buildPortraitParticles(img, {
-          canvasW,
-          canvasH,
-          headCenterX,
-          topY,
-          bottomY,
-          step,
-        });
-
-        const off = document.createElement('canvas');
-        off.width = canvasW;
-        off.height = canvasH;
-        const offCtx = off.getContext('2d');
-        const imgData = offCtx.createImageData(canvasW, canvasH);
-        offscreenRef.current = off;
-        imgDataRef.current = imgData;
-        uint32Ref.current = new Uint32Array(imgData.data.buffer);
-      })
-      .catch((err) => {
-        console.error('Failed to load /me.png:', err);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isMobile, isMobile ? viewport.w : 0, isMobile ? viewport.h : 0]);
-
-  // Track real mouse position for particle repulsion only (real cursor stays normal)
-  useEffect(() => {
-    const heroEl = heroRef.current;
-    if (!heroEl) return;
-
-    const onPointerMove = (e) => {
-      const rect = heroEl.getBoundingClientRect();
-      mouseRef.current = {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-        active: true,
-      };
-    };
-
-    const onPointerLeave = () => {
-      mouseRef.current.active = false;
-    };
-
-    heroEl.addEventListener('pointermove', onPointerMove);
-    heroEl.addEventListener('pointerleave', onPointerLeave);
-    return () => {
-      heroEl.removeEventListener('pointermove', onPointerMove);
-      heroEl.removeEventListener('pointerleave', onPointerLeave);
-    };
-  }, []);
-
-  // Single requestAnimationFrame loop with useSectionReplay + visibility pause
   useEffect(() => {
     const canvas = canvasRef.current;
-    const heroEl = heroRef.current;
-    if (!canvas || !heroEl) return;
-
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
 
-    if (!reducedMotion && (!heroActive || heroVisitCount === 0)) {
+    if (!reducedMotion && (!active || runId === 0)) {
       if (introSkRef.current) {
         introSkRef.current.style.opacity = '0';
         introSkRef.current.style.visibility = 'hidden';
       }
       setOverlayState(null);
-      for (let i = 0; i < particlesRef.current.length; i++) {
-        particlesRef.current[i].ox = 0;
-        particlesRef.current[i].oy = 0;
-      }
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       return;
+    }
+
+    // Reset particle mouse offsets on each new run
+    for (let i = 0; i < particlesRef.current.length; i++) {
+      particlesRef.current[i].ox = 0;
+      particlesRef.current[i].oy = 0;
     }
 
     let rafId = 0;
@@ -201,7 +78,9 @@ export default function Hero({ activeNav = '#home' }) {
     let pausedAt = null;
     let accumulatedPause = 0;
     let buildInsCleared = reducedMotion;
-    const showSkIntro = heroVisitCount === 1 && !reducedMotion;
+
+    // Skip only the "SK" intro after the first load
+    const showSkIntro = runId === 1 && !reducedMotion;
     const timeOffset = showSkIntro ? 0 : 1.25;
 
     const lineMeta = TRACING_LINES.map((pts) => {
@@ -243,13 +122,13 @@ export default function Hero({ activeNav = '#home' }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, viewport.w, viewport.h);
 
-      // 1. Intro large "SK" (0.15 to 1.0 wipe in, 1.2 to 1.6 fade out) — first page load only
+      // 1. Intro large "SK" (0.15 to 1.0 wipe in, 1.2 to 1.6 fade out) — first load only
       if (introSkRef.current) {
-        if (!showSkIntro || t >= 2) {
+        if (!showSkIntro || t >= 1.65) {
           introSkRef.current.style.opacity = '0';
           introSkRef.current.style.visibility = 'hidden';
         } else {
-          const wipeP = easeOutCubic(progressBetween(t, 0.15, 1.5));
+          const wipeP = easeOutCubic(progressBetween(t, 0.15, 1.0));
           const fadeOutP = easeOutCubic(progressBetween(t, 1.2, 1.6));
           introSkRef.current.style.visibility = 'visible';
           introSkRef.current.style.opacity = String(t < 0.15 ? 0 : 1 - fadeOutP);
@@ -257,18 +136,13 @@ export default function Hero({ activeNav = '#home' }) {
         }
       }
 
-      // 2. "SK" and pill nav fade in (1.3 to 2.0)
-      const navOpacity = reducedMotion ? 1 : easeOutCubic(progressBetween(t, 1.3, 2.0));
-      if (navSkRef.current) navSkRef.current.style.opacity = String(navOpacity);
-      if (navPillRef.current) navPillRef.current.style.opacity = String(navOpacity);
-
-      // 3. Social icons fade in at 4.2s
+      // 2. Social icons fade in at 4.2s
       if (socialColRef.current) {
         const socialOpacity = reducedMotion ? 1 : easeOutCubic(progressBetween(t, 4.2, 4.8));
         socialColRef.current.style.opacity = String(socialOpacity);
       }
 
-      // 4. Tracing lines (2.2 to 4.8) — behind everything, 1px white at 22% opacity
+      // 3. Tracing lines (2.2 to 4.8) — behind everything, 1px white at 22% opacity
       const lineP = reducedMotion ? 1 : easeOutCubic(progressBetween(t, 2.2, 4.8));
       if (lineP > 0 && !isMobile) {
         ctx.save();
@@ -306,7 +180,7 @@ export default function Hero({ activeNav = '#home' }) {
         ctx.restore();
       }
 
-      // 5. Particles via ImageData
+      // 4. Particles via ImageData
       const particles = particlesRef.current;
       const off = offscreenRef.current;
       const imgData = imgDataRef.current;
@@ -346,13 +220,11 @@ export default function Hero({ activeNav = '#home' }) {
               px = p.sx + (p.tx - p.sx) * moveP;
               py = p.sy + (p.ty - p.sy) * moveP;
 
-              // Idle drift <= 0.3px
               if (moveP > 0.95) {
                 px += Math.sin(t * p.freqX + p.phaseX) * 0.28;
                 py += Math.cos(t * p.freqY + p.phaseY) * 0.28;
               }
 
-              // Mouse repulsion (radius 110px, strength 60px)
               let targetOx = 0;
               let targetOy = 0;
               if (mouseActive && moveP > 0.6) {
@@ -401,7 +273,7 @@ export default function Hero({ activeNav = '#home' }) {
         }
       }
 
-      // 6. DOM Build-in elements
+      // 5. DOM Build-in elements
       const gState = getBuildInState(t, BUILD_INS.greeting, reducedMotion);
       const h1State = getBuildInState(t, BUILD_INS.headline1, reducedMotion);
       const h2State = getBuildInState(t, BUILD_INS.headline2, reducedMotion);
@@ -424,7 +296,6 @@ export default function Hero({ activeNav = '#home' }) {
       applyTransform(descriptionRef, dState);
       applyTransform(buttonRef, bState);
 
-      // Build-in overlays active only during 2.0s..5.4s, then removed from DOM
       if (!reducedMotion && t >= 1.95 && t <= 5.4) {
         setOverlayState({
           greeting: gState,
@@ -477,8 +348,8 @@ export default function Hero({ activeNav = '#home' }) {
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [
-    heroActive,
-    heroVisitCount,
+    active,
+    runId,
     viewport.w,
     viewport.h,
     isMobile,
@@ -488,83 +359,28 @@ export default function Hero({ activeNav = '#home' }) {
     stageW,
     stageH,
     reducedMotion,
+    particlesRef,
+    offscreenRef,
+    imgDataRef,
+    uint32Ref,
+    mouseRef,
   ]);
 
   return (
-    <section
-      ref={heroRef}
-      id="home"
-      className={`hero ${isMobile ? 'hero--mobile' : 'hero--desktop'}`}
-      style={{
-        '--scale': scale,
-        '--stage-x': `${stageX}px`,
-        '--stage-y': `${stageY}px`,
-        '--stage-w': `${stageW}px`,
-        '--stage-h': `${stageH}px`,
-      }}
-    >
+    <div className="hero-inner">
       {/* Background canvas for tracing lines & particle portrait */}
       <canvas ref={canvasRef} className="hero-canvas" aria-hidden="true" />
 
       {/* Portrait fade to black from y=620 to the bottom */}
       <div className="portrait-fade" aria-hidden="true" />
 
-      {/* Intro center "SK" monogram */}
+      {/* Intro center "SK" monogram (first load only) */}
       <div ref={introSkRef} className="intro-sk" aria-hidden="true">
-        ARE YOU READY?
+        SK
       </div>
 
       {/* Design-space stage */}
       <div className="hero-stage">
-        {/* Top Navigation */}
-        <header className="hero-nav">
-          <a ref={navSkRef} href="#home" className="nav-monogram">
-            SK
-          </a>
-
-          {isMobile ? (
-            <>
-              <button
-                type="button"
-                className="mobile-menu-btn"
-                onClick={() => setMobileMenuOpen((v) => !v)}
-                aria-expanded={mobileMenuOpen}
-                aria-label="Toggle navigation menu"
-              >
-                {mobileMenuOpen ? 'Close' : 'Menu'}
-              </button>
-              {mobileMenuOpen && (
-                <div className="mobile-menu-panel">
-                  <nav className="mobile-nav-pill" aria-label="Primary">
-                    {NAV_ITEMS.map((item) => (
-                      <a
-                        key={item.href}
-                        href={item.href}
-                        className={`nav-pill-item ${activeNav === item.href ? 'nav-pill-item--active' : ''}`}
-                        onClick={() => setMobileMenuOpen(false)}
-                      >
-                        {item.label}
-                      </a>
-                    ))}
-                  </nav>
-                </div>
-              )}
-            </>
-          ) : (
-            <nav ref={navPillRef} className="nav-pill" aria-label="Primary">
-              {NAV_ITEMS.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className={`nav-pill-item ${activeNav === item.href ? 'nav-pill-item--active' : ''}`}
-                >
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-          )}
-        </header>
-
         {/* Red line (64..108, y=139) + Greeting (128, 132) */}
         <div ref={greetingRef} className="hero-greeting-row">
           <span className="greeting-line" aria-hidden="true" />
@@ -614,7 +430,7 @@ export default function Hero({ activeNav = '#home' }) {
           <SelectionOverlay state={overlayState?.button} />
         </div>
 
-        {/* Social Icons: vertical scrolling column on desktop (x=1220, y=180..540), static row on mobile */}
+        {/* Social Icons */}
         <aside
           ref={socialColRef}
           className="hero-socials"
@@ -658,6 +474,151 @@ export default function Hero({ activeNav = '#home' }) {
           )}
         </aside>
       </div>
+    </div>
+  );
+}
+
+export default function Hero() {
+  const heroRef = useRef(null);
+  const particlesRef = useRef([]);
+  const offscreenRef = useRef(null);
+  const imgDataRef = useRef(null);
+  const uint32Ref = useRef(null);
+  const mouseRef = useRef({ x: -9999, y: -9999, active: false });
+
+  const [viewport, setViewport] = useState(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : DESIGN_W,
+    h: typeof window !== 'undefined' ? window.innerHeight : DESIGN_H,
+  }));
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
+
+  const { active, runId } = useReplayOnView(heroRef, { reducedMotion });
+
+  const isMobile = viewport.w < 768;
+  const scale = isMobile
+    ? 1
+    : Math.min(viewport.w / DESIGN_W, viewport.h / DESIGN_H);
+  const stageW = isMobile ? viewport.w : DESIGN_W * scale;
+  const stageH = isMobile ? viewport.h : DESIGN_H * scale;
+  const stageX = isMobile ? 0 : (viewport.w - stageW) / 2;
+  const stageY = isMobile ? 0 : (viewport.h - stageH) / 2;
+
+  useEffect(() => {
+    const onResize = () => {
+      setViewport({ w: window.innerWidth, h: window.innerHeight });
+    };
+    const mqMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onMotionChange = (e) => setReducedMotion(e.matches);
+
+    window.addEventListener('resize', onResize);
+    mqMotion.addEventListener('change', onMotionChange);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      mqMotion.removeEventListener('change', onMotionChange);
+    };
+  }, []);
+
+  // Load portrait & build particles once per viewport mode
+  useEffect(() => {
+    let cancelled = false;
+    loadImage('/me.png')
+      .then((img) => {
+        if (cancelled) return;
+        const canvasW = isMobile ? Math.max(320, Math.round(viewport.w)) : DESIGN_W;
+        const canvasH = isMobile ? Math.max(560, Math.round(viewport.h)) : DESIGN_H;
+        const step = isMobile ? 6 : 4;
+        const headCenterX = isMobile ? Math.round(canvasW / 2) : 945;
+        const topY = isMobile ? 68 : 90;
+        const bottomY = isMobile ? Math.round(canvasH * 0.45) : 690;
+
+        particlesRef.current = buildPortraitParticles(img, {
+          canvasW,
+          canvasH,
+          headCenterX,
+          topY,
+          bottomY,
+          step,
+        });
+
+        const off = document.createElement('canvas');
+        off.width = canvasW;
+        off.height = canvasH;
+        const offCtx = off.getContext('2d');
+        const imgData = offCtx.createImageData(canvasW, canvasH);
+        offscreenRef.current = off;
+        imgDataRef.current = imgData;
+        uint32Ref.current = new Uint32Array(imgData.data.buffer);
+      })
+      .catch((err) => {
+        console.error('Failed to load /me.png:', err);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isMobile, isMobile ? viewport.w : 0, isMobile ? viewport.h : 0]);
+
+  // Track mouse position on outer section for particle repulsion
+  useEffect(() => {
+    const heroEl = heroRef.current;
+    if (!heroEl) return;
+
+    const onPointerMove = (e) => {
+      const rect = heroEl.getBoundingClientRect();
+      mouseRef.current = {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+        active: true,
+      };
+    };
+
+    const onPointerLeave = () => {
+      mouseRef.current.active = false;
+    };
+
+    heroEl.addEventListener('pointermove', onPointerMove);
+    heroEl.addEventListener('pointerleave', onPointerLeave);
+    return () => {
+      heroEl.removeEventListener('pointermove', onPointerMove);
+      heroEl.removeEventListener('pointerleave', onPointerLeave);
+    };
+  }, []);
+
+  return (
+    <section
+      ref={heroRef}
+      id="home"
+      className={`hero ${isMobile ? 'hero--mobile' : 'hero--desktop'}`}
+      style={{
+        '--scale': scale,
+        '--stage-x': `${stageX}px`,
+        '--stage-y': `${stageY}px`,
+        '--stage-w': `${stageW}px`,
+        '--stage-h': `${stageH}px`,
+      }}
+    >
+      <HeroContent
+        key={runId}
+        active={active}
+        runId={runId}
+        reducedMotion={reducedMotion}
+        viewport={viewport}
+        isMobile={isMobile}
+        scale={scale}
+        stageW={stageW}
+        stageH={stageH}
+        stageX={stageX}
+        stageY={stageY}
+        particlesRef={particlesRef}
+        offscreenRef={offscreenRef}
+        imgDataRef={imgDataRef}
+        uint32Ref={uint32Ref}
+        mouseRef={mouseRef}
+      />
     </section>
   );
 }

@@ -1,16 +1,30 @@
 import { useEffect, useState } from 'react';
 import About from './components/About.jsx';
 import CursorTrail from './components/CursorTrail.jsx';
+import Education from './components/Education.jsx';
 import Hero from './components/Hero.jsx';
 import Navbar from './components/Navbar.jsx';
+import Projects from './components/Projects.jsx';
+import Services from './components/Services.jsx';
+import Skills from './components/Skills.jsx';
 
 export default function App() {
   const [activeNav, setActiveNav] = useState('#home');
 
   useEffect(() => {
-    const homeEl = document.getElementById('home');
-    const aboutEl = document.getElementById('about');
-    if (!homeEl || !aboutEl) return;
+    const sections = [
+      'home',
+      'about',
+      'education',
+      'skills',
+      'projects',
+      'services',
+      'achievements',
+      'contact',
+    ]
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    if (sections.length === 0) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -23,17 +37,22 @@ export default function App() {
       { threshold: [0.4] }
     );
 
-    observer.observe(homeEl);
-    observer.observe(aboutEl);
+    sections.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
 
   return (
     <main>
-      <CursorTrail />
+      <CursorTrail activeNav={activeNav} />
       <Navbar activeNav={activeNav} />
       <Hero />
       <About />
+      <Education />
+      <Skills />
+      <Projects />
+      <Services />
+      <section id="achievements" style={{ minHeight: '100svh', background: '#000000' }} />
+      <section id="contact" style={{ minHeight: '100svh', background: '#000000' }} />
     </main>
   );
 }

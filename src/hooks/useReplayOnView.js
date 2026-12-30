@@ -1,24 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * Reusable hook that triggers section animations at 40% visibility
- * and resets only after the section has completely left the viewport.
+ * Observes a section continuously with thresholds [0, 0.4].
+ * Increments runId and sets active=true when >= 40% visible;
+ * sets active=false when completely off-screen.
  */
-export function useSectionReplay(sectionRef, { reducedMotion = false } = {}) {
+export function useReplayOnView(ref, { reducedMotion = false } = {}) {
   const activeRef = useRef(false);
   const [state, setState] = useState(() => ({
-    isActive: reducedMotion,
-    visitCount: reducedMotion ? 1 : 0,
+    active: reducedMotion,
+    runId: reducedMotion ? 1 : 0,
   }));
 
   useEffect(() => {
     if (reducedMotion) {
       activeRef.current = true;
-      setState({ isActive: true, visitCount: 1 });
+      setState({ active: true, runId: 1 });
       return;
     }
 
-    const el = sectionRef.current;
+    const el = ref.current;
     if (!el) return;
 
     const observer = new IntersectionObserver(
@@ -27,16 +28,16 @@ export function useSectionReplay(sectionRef, { reducedMotion = false } = {}) {
           if (!activeRef.current) {
             activeRef.current = true;
             setState((prev) => ({
-              isActive: true,
-              visitCount: prev.visitCount + 1,
+              active: true,
+              runId: prev.runId + 1,
             }));
           }
         } else if (!entry.isIntersecting) {
           if (activeRef.current) {
             activeRef.current = false;
             setState((prev) => ({
-              isActive: false,
-              visitCount: prev.visitCount,
+              active: false,
+              runId: prev.runId,
             }));
           }
         }
@@ -46,7 +47,7 @@ export function useSectionReplay(sectionRef, { reducedMotion = false } = {}) {
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [sectionRef, reducedMotion]);
+  }, [ref, reducedMotion]);
 
   return state;
 }

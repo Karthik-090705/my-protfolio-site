@@ -1,0 +1,298 @@
+.education {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  background-color: #000000;
+  color: #f2f0eb;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+.edu-inner {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+}
+
+.edu-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.edu-draw-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 12;
+  will-change: transform;
+}
+
+.edu-stage {
+  position: relative;
+  width: var(--stage-w);
+  min-height: var(--stage-h);
+  margin-left: var(--stage-x);
+  margin-top: var(--stage-y);
+  z-index: 3;
+}
+
+/* Header: red line + EDUCATION at (64, 59), MY JOURNEY at (62, 88) */
+.edu-header {
+  position: absolute;
+  left: calc(62px * var(--scale));
+  top: calc(50px * var(--scale));
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.edu-label-row {
+  display: inline-flex;
+  align-items: center;
+  margin-left: calc(2px * var(--scale));
+  margin-bottom: calc(10px * var(--scale));
+}
+
+.edu-label-line {
+  display: inline-block;
+  width: calc(44px * var(--scale));
+  height: calc(3px * var(--scale));
+  margin-right: calc(18px * var(--scale));
+  background-color: #ff2e3e;
+  flex-shrink: 0;
+}
+
+.edu-label-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: calc(15px * var(--scale));
+  line-height: 1;
+  letter-spacing: calc(3px * var(--scale));
+  color: #ff2e3e;
+}
+
+.edu-heading {
+  font-family: 'Inter', sans-serif;
+  font-weight: 900;
+  font-size: calc(72px * var(--scale));
+  line-height: 1;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.edu-heading-my {
+  color: #f2f0eb;
+}
+
+.edu-heading-journey {
+  color: #ff2e3e;
+}
+
+/* Cards: 340x160, radius 16, background #100B0C, red border (brightest on third) */
+.edu-card {
+  position: absolute;
+  width: calc(340px * var(--scale));
+  height: calc(160px * var(--scale));
+  border-radius: calc(16px * var(--scale));
+  background-color: #100b0c;
+  padding: calc(22px * var(--scale)) calc(24px * var(--scale));
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.edu-card--1 {
+  border: 1.5px solid rgba(255, 46, 62, 0.35);
+}
+
+.edu-card--2 {
+  border: 1.5px solid rgba(255, 46, 62, 0.55);
+}
+
+.edu-card--3 {
+  border: 1.5px solid rgba(255, 46, 62, 0.9);
+  box-shadow: 0 0 22px rgba(255, 46, 62, 0.14);
+}
+
+.edu-card--hovered {
+  border-color: #ff2e3e;
+  box-shadow: 0 12px 28px rgba(255, 46, 62, 0.22);
+}
+
+.edu-card-top {
+  display: flex;
+  align-items: center;
+  gap: calc(12px * var(--scale));
+  margin-bottom: calc(12px * var(--scale));
+}
+
+.edu-card-year {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: calc(15px * var(--scale));
+  color: #ff2e3e;
+}
+
+.edu-card-badge {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: calc(11px * var(--scale));
+  padding: calc(3px * var(--scale)) calc(10px * var(--scale));
+  border-radius: 9999px;
+  line-height: 1.2;
+}
+
+.edu-card-badge--green {
+  color: #4ade80;
+  background-color: rgba(74, 222, 128, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+}
+
+.edu-card-badge--red {
+  color: #ff2e3e;
+  background-color: rgba(255, 46, 62, 0.14);
+  border: 1px solid rgba(255, 46, 62, 0.45);
+}
+
+.edu-card-title {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: calc(20px * var(--scale));
+  line-height: 1.2;
+  color: #f2f0eb;
+  margin-bottom: calc(6px * var(--scale));
+}
+
+.edu-card-school {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: calc(13px * var(--scale));
+  line-height: 1.35;
+  color: #c8c6c2;
+  margin-bottom: calc(4px * var(--scale));
+}
+
+.edu-card-state {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: calc(12px * var(--scale));
+  line-height: 1.2;
+  color: #969490;
+}
+
+/* GRADUATION label just below (1250, 295) */
+.edu-graduation {
+  position: absolute;
+  left: calc(1152px * var(--scale));
+  top: calc(312px * var(--scale));
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: calc(12px * var(--scale));
+  letter-spacing: calc(2.5px * var(--scale));
+  color: #ff2e3e;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Mobile (<768px): vertical path on the left with cards stacked beside it */
+.education--mobile {
+  padding: 56px 20px 64px;
+}
+
+.education--mobile .edu-stage {
+  width: 100%;
+  min-height: auto;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-left: 28px;
+}
+
+.education--mobile .edu-header {
+  position: relative;
+  left: auto;
+  top: auto;
+  margin-left: -28px;
+  margin-bottom: 8px;
+}
+
+.education--mobile .edu-label-line {
+  width: 32px;
+  height: 2.5px;
+  margin-right: 12px;
+}
+
+.education--mobile .edu-label-text {
+  font-size: 12px;
+  letter-spacing: 2.5px;
+}
+
+.education--mobile .edu-heading {
+  font-size: clamp(34px, 10.5vw, 48px);
+}
+
+.edu-mobile-rail {
+  position: absolute;
+  left: 8px;
+  top: 96px;
+  bottom: 24px;
+  width: 2px;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 46, 62, 0.35),
+    #ff2e3e
+  );
+}
+
+.education--mobile .edu-card {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 100%;
+  height: auto;
+  padding: 18px 18px;
+  border-radius: 14px;
+}
+
+.edu-mobile-node {
+  position: absolute;
+  left: -25px;
+  top: 24px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #ff2e3e;
+  border: 1.5px solid #faf4ee;
+}
+
+.education--mobile .edu-card-top {
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.education--mobile .edu-card-year {
+  font-size: 14px;
+}
+
+.education--mobile .edu-card-badge {
+  font-size: 10.5px;
+  padding: 2px 8px;
+}
+
+.education--mobile .edu-card-title {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.education--mobile .edu-card-school {
+  font-size: 13px;
+}
+
+.education--mobile .edu-card-state {
+  font-size: 12px;
+}

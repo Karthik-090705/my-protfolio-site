@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { DESIGN_H, DESIGN_W, easeOutCubic, progressBetween } from '../utils/timeline.js';
+import { easeOutCubic, progressBetween } from '../utils/timeline.js';
 import './Navbar.css';
 
 const NAV_ITEMS = [
@@ -8,35 +8,30 @@ const NAV_ITEMS = [
   { label: 'Education', href: '#education' },
   { label: 'Skills', href: '#skills' },
   { label: 'Projects', href: '#projects' },
-  { label: 'Contacts', href: '#contacts' },
+  { label: 'Services', href: '#services' },
+  { label: 'Achievements', href: '#achievements' },
+  { label: 'Contact', href: '#contact', isContact: true },
 ];
 
 export default function Navbar({ activeNav = '#home' }) {
   const skRef = useRef(null);
   const pillRef = useRef(null);
-  const mobileBarRef = useRef(null);
+  const compactBarRef = useRef(null);
 
-  const [viewport, setViewport] = useState(() => ({
-    w: typeof window !== 'undefined' ? window.innerWidth : DESIGN_W,
-    h: typeof window !== 'undefined' ? window.innerHeight : DESIGN_H,
-  }));
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [winWidth, setWinWidth] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth : 1280
+  );
+  const [menuOpen, setMenuOpen] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
       : false
   );
 
-  const isMobile = viewport.w < 768;
-  const scale = isMobile
-    ? 1
-    : Math.min(viewport.w / DESIGN_W, viewport.h / DESIGN_H);
-  const stageW = isMobile ? viewport.w : DESIGN_W * scale;
-  const stageX = isMobile ? 0 : (viewport.w - stageW) / 2;
+  const isCompact = winWidth < 1100;
 
   useEffect(() => {
-    const onResize = () =>
-      setViewport({ w: window.innerWidth, h: window.innerHeight });
+    const onResize = () => setWinWidth(window.innerWidth);
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const onMqChange = (e) => setReducedMotion(e.matches);
 
@@ -53,7 +48,7 @@ export default function Navbar({ activeNav = '#home' }) {
     const setOpacity = (val) => {
       if (skRef.current) skRef.current.style.opacity = val;
       if (pillRef.current) pillRef.current.style.opacity = val;
-      if (mobileBarRef.current) mobileBarRef.current.style.opacity = val;
+      if (compactBarRef.current) compactBarRef.current.style.opacity = val;
     };
 
     if (reducedMotion) {
@@ -80,58 +75,72 @@ export default function Navbar({ activeNav = '#home' }) {
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [reducedMotion, isMobile]);
+  }, [reducedMotion, isCompact]);
 
   return (
-    <header
-      className={`site-nav ${isMobile ? 'site-nav--mobile' : 'site-nav--desktop'}`}
-      style={{
-        '--scale': scale,
-        '--stage-x': `${stageX}px`,
-        '--stage-w': `${stageW}px`,
-      }}
-    >
-      <div className="site-nav-stage">
-        {isMobile ? (
-          <div ref={mobileBarRef} className="mobile-nav-bar">
-            <a href="#home" className="nav-monogram">
-              SK
+    <header className={`site-nav ${isCompact ? 'site-nav--compact' : 'site-nav--desktop'}`}>
+      {isCompact ? (
+        <div ref={compactBarRef} className="compact-nav-bar">
+          <a href="#home" className="nav-monogram">
+            SK
+          </a>
+          <div className="compact-nav-actions">
+            <a
+              href="#contact"
+              className={`nav-contact-btn ${
+                activeNav === '#contact' ? 'nav-contact-btn--active' : ''
+              }`}
+              onClick={() => setMenuOpen(false)}
+            >
+              <span className="nav-contact-inner">Contact</span>
             </a>
             <button
               type="button"
-              className="mobile-menu-btn"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-expanded={mobileMenuOpen}
+              className="compact-menu-btn"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-expanded={menuOpen}
               aria-label="Toggle navigation menu"
             >
-              {mobileMenuOpen ? 'Close' : 'Menu'}
+              {menuOpen ? 'Close' : 'Menu'}
             </button>
-            {mobileMenuOpen && (
-              <div className="mobile-menu-panel">
-                <nav className="mobile-nav-pill" aria-label="Primary">
-                  {NAV_ITEMS.map((item) => (
-                    <a
-                      key={item.href}
-                      href={item.href}
-                      className={`nav-pill-item ${
-                        activeNav === item.href ? 'nav-pill-item--active' : ''
-                      }`}
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      {item.label}
-                    </a>
-                  ))}
-                </nav>
-              </div>
-            )}
           </div>
-        ) : (
-          <>
-            <a ref={skRef} href="#home" className="nav-monogram">
-              SK
-            </a>
-            <nav ref={pillRef} className="nav-pill" aria-label="Primary">
-              {NAV_ITEMS.map((item) => (
+          {menuOpen && (
+            <div className="compact-menu-panel">
+              <nav className="compact-menu-list" aria-label="Primary">
+                {NAV_ITEMS.filter((i) => !i.isContact).map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    className={`nav-pill-item ${
+                      activeNav === item.href ? 'nav-pill-item--active' : ''
+                    }`}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </nav>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="desktop-nav-bar">
+          <a ref={skRef} href="#home" className="nav-monogram">
+            SK
+          </a>
+          <nav ref={pillRef} className="nav-pill" aria-label="Primary">
+            {NAV_ITEMS.map((item) =>
+              item.isContact ? (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className={`nav-contact-btn ${
+                    activeNav === item.href ? 'nav-contact-btn--active' : ''
+                  }`}
+                >
+                  <span className="nav-contact-inner">{item.label}</span>
+                </a>
+              ) : (
                 <a
                   key={item.href}
                   href={item.href}
@@ -141,11 +150,11 @@ export default function Navbar({ activeNav = '#home' }) {
                 >
                   {item.label}
                 </a>
-              ))}
-            </nav>
-          </>
-        )}
-      </div>
+              )
+            )}
+          </nav>
+        </div>
+      )}
     </header>
   );
 }
