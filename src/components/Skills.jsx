@@ -11,14 +11,10 @@ import {
   DESIGN_H,
   DESIGN_W,
   easeOutCubic,
-  getBuildInState,
   progressBetween,
 } from '../utils/timeline.js';
-import SelectionOverlay from './SelectionOverlay.jsx';
+import DrawIn from './DrawIn.jsx';
 import './Skills.css';
-
-const HEADING_BUILD_IN = { start: 0.3, offsetX: -40, offsetY: 20 };
-const PANEL_BUILD_IN = { start: 1.6, offsetX: 50, offsetY: 36 };
 
 const SKILL_CATEGORIES = [
   {
@@ -109,7 +105,6 @@ function SkillsContent({
   mouseRef,
 }) {
   const canvasRef = useRef(null);
-  const headingRef = useRef(null);
   const panelRef = useRef(null);
   const listTrackRef = useRef(null);
   const devOffsetsRef = useRef(new Map());
@@ -117,7 +112,6 @@ function SkillsContent({
   const panelMouseNormYRef = useRef(0);
   const scrollPosRef = useRef(0); // continuous index [0, CAT_COUNT)
 
-  const [overlayState, setOverlayState] = useState(null);
   const [activeCatIdx, setActiveCatIdx] = useState(0);
 
   // Continuous smooth vertical scroll: auto-scrolls after 3.6s, or follows cursor up/down when hovering panel
@@ -180,9 +174,6 @@ function SkillsContent({
     const ctx = canvas.getContext('2d');
 
     if (!reducedMotion && (!active || runId === 0)) {
-      if (headingRef.current) headingRef.current.style.opacity = '0';
-      if (panelRef.current) panelRef.current.style.opacity = '0';
-      setOverlayState(null);
       devOffsetsRef.current.clear();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       return;
@@ -195,7 +186,6 @@ function SkillsContent({
     let isDocVisible = !document.hidden;
     let pausedAt = null;
     let accumulatedPause = 0;
-    let overlaysCleared = reducedMotion;
 
     const syncCanvasSize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -224,27 +214,7 @@ function SkillsContent({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, viewport.w, viewport.h);
 
-      // 1. Heading (0.3s) & Panel (1.6s) build-ins
-      const hState = getBuildInState(t, HEADING_BUILD_IN, reducedMotion);
-      const pState = getBuildInState(t, PANEL_BUILD_IN, reducedMotion);
-
-      if (headingRef.current) {
-        headingRef.current.style.opacity = String(hState.opacity);
-        headingRef.current.style.transform = `translate3d(${hState.dx * scale}px, ${hState.dy * scale}px, 0)`;
-      }
-      if (panelRef.current) {
-        panelRef.current.style.opacity = String(pState.opacity);
-        panelRef.current.style.transform = `translate3d(${pState.dx * scale}px, ${pState.dy * scale}px, 0)`;
-      }
-
-      if (!reducedMotion && t <= 3.1) {
-        setOverlayState({ heading: hState, panel: pState });
-      } else if (!overlaysCleared && (t > 3.1 || reducedMotion)) {
-        overlaysCleared = true;
-        setOverlayState(null);
-      }
-
-      // 2. Dotted developer canvas (starts at 0.6s, assembles over 1.4s, 32fps frame cycle)
+      // Dotted developer canvas (starts at 0.6s, assembles over 1.4s, 32fps frame cycle)
       const frames = framesRef.current;
       const off = offscreenRef.current;
       const imgData = imgDataRef.current;
@@ -431,7 +401,13 @@ function SkillsContent({
 
       <div className="skills-stage">
         {/* Top-left: Red line + "SKILLS" + "WHAT I DO" */}
-        <div ref={headingRef} className="skills-header">
+        <DrawIn
+          className="skills-header"
+          delay={0.3}
+          active={active}
+          runId={runId}
+          reducedMotion={reducedMotion}
+        >
           <div className="skills-label-row">
             <span className="skills-label-line" aria-hidden="true" />
             <span className="skills-label-text">SKILLS</span>
@@ -440,8 +416,7 @@ function SkillsContent({
             <span className="skills-heading-what">WHAT I </span>
             <span className="skills-heading-do">DO</span>
           </h2>
-          <SelectionOverlay state={overlayState?.heading} />
-        </div>
+        </DrawIn>
 
         {/* Floating </>, { }, ( ) above the monitor (3s loop) */}
         {!reducedMotion && (
@@ -462,71 +437,77 @@ function SkillsContent({
         )}
 
         {/* Right: Skills Panel (x=700, y=80, size 516x560, red corner brackets only) */}
-        <div
-          ref={panelRef}
+        <DrawIn
           className={`skills-panel ${reducedMotion ? 'skills-panel--static' : ''}`}
-          onMouseEnter={() => {
-            isHoveringPanelRef.current = true;
-          }}
-          onMouseLeave={() => {
-            isHoveringPanelRef.current = false;
-            panelMouseNormYRef.current = 0;
-          }}
-          onMouseMove={(e) => {
-            if (!panelRef.current || reducedMotion) return;
-            const rect = panelRef.current.getBoundingClientRect();
-            const relY = (e.clientY - rect.top) / Math.max(1, rect.height);
-            panelMouseNormYRef.current = Math.max(-1, Math.min(1, (relY - 0.5) * 2));
-          }}
+          delay={1.6}
+          active={active}
+          runId={runId}
+          reducedMotion={reducedMotion}
         >
-          <span className="bracket bracket-tl" aria-hidden="true" />
-          <span className="bracket bracket-tr" aria-hidden="true" />
-          <span className="bracket bracket-bl" aria-hidden="true" />
-          <span className="bracket bracket-br" aria-hidden="true" />
+          <div
+            ref={panelRef}
+            className="skills-panel-inner"
+            onMouseEnter={() => {
+              isHoveringPanelRef.current = true;
+            }}
+            onMouseLeave={() => {
+              isHoveringPanelRef.current = false;
+              panelMouseNormYRef.current = 0;
+            }}
+            onMouseMove={(e) => {
+              if (!panelRef.current || reducedMotion) return;
+              const rect = panelRef.current.getBoundingClientRect();
+              const relY = (e.clientY - rect.top) / Math.max(1, rect.height);
+              panelMouseNormYRef.current = Math.max(-1, Math.min(1, (relY - 0.5) * 2));
+            }}
+          >
+            <span className="bracket bracket-tl" aria-hidden="true" />
+            <span className="bracket bracket-tr" aria-hidden="true" />
+            <span className="bracket bracket-bl" aria-hidden="true" />
+            <span className="bracket bracket-br" aria-hidden="true" />
 
-          <div className="skills-list">
-            <div ref={listTrackRef} className="skills-list-track">
-              {orderedCategories.map(({ cat, idx, isCenter }) => {
-                const isOpen = reducedMotion || isCenter;
-                return (
-                  <button
-                    key={cat.num}
-                    type="button"
-                    className={`skill-cat ${isOpen ? 'skill-cat--open' : 'skill-cat--closed'}`}
-                    onClick={() => {
-                      scrollPosRef.current = idx;
-                      setActiveCatIdx(idx);
-                    }}
-                  >
-                    <div className="skill-cat-head">
-                      <span className="skill-cat-title">{cat.title}</span>
-                      <span className="skill-cat-num">{cat.num}</span>
-                    </div>
-
-                    {isOpen && (
-                      <div className="skill-cat-body">
-                        <div className="skill-cat-sub">{cat.subtitle}</div>
-                        <div className="skill-chips">
-                          {cat.chips.map((chip, cIdx) => (
-                            <span
-                              key={chip}
-                              className="skill-chip"
-                              style={{ '--chip-i': cIdx }}
-                            >
-                              {chip}
-                            </span>
-                          ))}
-                        </div>
+            <div className="skills-list">
+              <div ref={listTrackRef} className="skills-list-track">
+                {orderedCategories.map(({ cat, idx, isCenter }) => {
+                  const isOpen = reducedMotion || isCenter;
+                  return (
+                    <button
+                      key={cat.num}
+                      type="button"
+                      className={`skill-cat ${isOpen ? 'skill-cat--open' : 'skill-cat--closed'}`}
+                      onClick={() => {
+                        scrollPosRef.current = idx;
+                        setActiveCatIdx(idx);
+                      }}
+                    >
+                      <div className="skill-cat-head">
+                        <span className="skill-cat-title">{cat.title}</span>
+                        <span className="skill-cat-num">{cat.num}</span>
                       </div>
-                    )}
-                  </button>
-                );
-              })}
+
+                      {isOpen && (
+                        <div className="skill-cat-body">
+                          <div className="skill-cat-sub">{cat.subtitle}</div>
+                          <div className="skill-chips">
+                            {cat.chips.map((chip, cIdx) => (
+                              <span
+                                key={chip}
+                                className="skill-chip"
+                                style={{ '--chip-i': cIdx }}
+                              >
+                                {chip}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
-
-          <SelectionOverlay state={overlayState?.panel} />
-        </div>
+        </DrawIn>
       </div>
     </div>
   );

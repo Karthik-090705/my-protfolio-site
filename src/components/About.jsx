@@ -1,16 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Code, Layers } from 'lucide-react';
 import { useReplayOnView } from '../hooks/useReplayOnView.js';
-import { DESIGN_H, DESIGN_W, getBuildInState } from '../utils/timeline.js';
-import SelectionOverlay from './SelectionOverlay.jsx';
+import { DESIGN_H, DESIGN_W } from '../utils/timeline.js';
+import DrawIn from './DrawIn.jsx';
 import './About.css';
-
-const ABOUT_BUILD_INS = {
-  label: { start: 0.3, offsetX: -40, offsetY: 20 },
-  heading: { start: 0.6, offsetX: 0, offsetY: 50 },
-  intro: { start: 1.0, offsetX: -34, offsetY: -20 },
-  editor: { start: 1.4, offsetX: 60, offsetY: 40 },
-};
 
 const PILLARS = [
   { Icon: Code, title: 'Build', subtitle: 'Real-world apps' },
@@ -67,13 +60,7 @@ const EMPTY_TYPING = {
   showCaret: false,
 };
 
-function AboutContent({ active, runId, reducedMotion, scale, schedule, typingFinishTime }) {
-  const labelRef = useRef(null);
-  const headingRef = useRef(null);
-  const introRef = useRef(null);
-  const editorRef = useRef(null);
-
-  const [overlayState, setOverlayState] = useState(null);
+function AboutContent({ active, runId, reducedMotion, schedule, typingFinishTime }) {
   const [typingState, setTypingState] = useState(() =>
     reducedMotion
       ? {
@@ -85,14 +72,9 @@ function AboutContent({ active, runId, reducedMotion, scale, schedule, typingFin
       : EMPTY_TYPING
   );
 
+  // Typing animation (starts at 2.9s)
   useEffect(() => {
     if (reducedMotion) {
-      [labelRef, headingRef, introRef, editorRef].forEach((ref) => {
-        if (!ref.current) return;
-        ref.current.style.opacity = '1';
-        ref.current.style.transform = 'translate3d(0, 0, 0)';
-      });
-      setOverlayState(null);
       setTypingState({
         visibleLines: CODE_LINES.map((l) => l.text),
         activeLine: CODE_LINES.length - 1,
@@ -103,28 +85,17 @@ function AboutContent({ active, runId, reducedMotion, scale, schedule, typingFin
     }
 
     if (!active || runId === 0) {
-      [labelRef, headingRef, introRef, editorRef].forEach((ref) => {
-        if (!ref.current) return;
-        ref.current.style.opacity = '0';
-        ref.current.style.transform = 'translate3d(0, 0, 0)';
-      });
-      setOverlayState(null);
       setTypingState(EMPTY_TYPING);
       return;
     }
+
+    setTypingState(EMPTY_TYPING);
 
     let rafId = 0;
     let startTimestamp = null;
     let isDocVisible = !document.hidden;
     let pausedAt = null;
     let accumulatedPause = 0;
-    let buildInsCleared = false;
-
-    const applyTransform = (ref, s) => {
-      if (!ref.current) return;
-      ref.current.style.opacity = String(s.opacity);
-      ref.current.style.transform = `translate3d(${s.dx * scale}px, ${s.dy * scale}px, 0)`;
-    };
 
     const renderFrame = (now) => {
       if (!isDocVisible) {
@@ -135,30 +106,6 @@ function AboutContent({ active, runId, reducedMotion, scale, schedule, typingFin
       if (startTimestamp === null) startTimestamp = now;
       const t = (now - startTimestamp - accumulatedPause) / 1000;
 
-      // Build-ins (0.3s to 2.8s)
-      const lState = getBuildInState(t, ABOUT_BUILD_INS.label, false);
-      const hState = getBuildInState(t, ABOUT_BUILD_INS.heading, false);
-      const iState = getBuildInState(t, ABOUT_BUILD_INS.intro, false);
-      const eState = getBuildInState(t, ABOUT_BUILD_INS.editor, false);
-
-      applyTransform(labelRef, lState);
-      applyTransform(headingRef, hState);
-      applyTransform(introRef, iState);
-      applyTransform(editorRef, eState);
-
-      if (t <= 2.95) {
-        setOverlayState({
-          label: lState,
-          heading: hState,
-          intro: iState,
-          editor: eState,
-        });
-      } else if (!buildInsCleared) {
-        buildInsCleared = true;
-        setOverlayState(null);
-      }
-
-      // Typing (starts at 2.9s)
       if (t >= TYPING_START) {
         const visibleLines = [];
         let activeLine = -1;
@@ -220,25 +167,41 @@ function AboutContent({ active, runId, reducedMotion, scale, schedule, typingFin
       if (rafId) cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [active, runId, reducedMotion, scale, schedule, typingFinishTime]);
+  }, [active, runId, reducedMotion, schedule, typingFinishTime]);
 
   return (
     <div className="about-stage">
       {/* Red line (64..108, y=59) + ABOUT ME (128, 50) */}
-      <div ref={labelRef} className="about-label-row">
+      <DrawIn
+        className="about-label-row"
+        delay={0.3}
+        active={active}
+        runId={runId}
+        reducedMotion={reducedMotion}
+      >
         <span className="about-label-line" aria-hidden="true" />
         <span className="about-label-text">ABOUT ME</span>
-        <SelectionOverlay state={overlayState?.label} />
-      </div>
+      </DrawIn>
 
       {/* WHO AM I? (64, 120) */}
-      <div ref={headingRef} className="about-heading-wrap">
+      <DrawIn
+        className="about-heading-wrap"
+        delay={0.6}
+        active={active}
+        runId={runId}
+        reducedMotion={reducedMotion}
+      >
         <h2 className="about-heading">WHO AM I?</h2>
-        <SelectionOverlay state={overlayState?.heading} />
-      </div>
+      </DrawIn>
 
-      {/* Intro block (x 64..480, y 232..622, one build-in element) */}
-      <div ref={introRef} className="about-intro-block">
+      {/* Intro block (x 64..480, y 232..622) */}
+      <DrawIn
+        className="about-intro-block"
+        delay={1.0}
+        active={active}
+        runId={runId}
+        reducedMotion={reducedMotion}
+      >
         <div className="about-lead-wrap">
           <span className="about-lead-bar" aria-hidden="true" />
           <p className="about-lead">
@@ -268,12 +231,16 @@ function AboutContent({ active, runId, reducedMotion, scale, schedule, typingFin
             </div>
           ))}
         </div>
-
-        <SelectionOverlay state={overlayState?.intro} />
-      </div>
+      </DrawIn>
 
       {/* Code editor (x 510..1216, y 90..650) */}
-      <div ref={editorRef} className="about-editor-wrap">
+      <DrawIn
+        className="about-editor-wrap"
+        delay={1.4}
+        active={active}
+        runId={runId}
+        reducedMotion={reducedMotion}
+      >
         <div className="about-editor">
           <div className="editor-titlebar">
             <div className="editor-dots" aria-hidden="true">
@@ -311,8 +278,7 @@ function AboutContent({ active, runId, reducedMotion, scale, schedule, typingFin
             })}
           </div>
         </div>
-        <SelectionOverlay state={overlayState?.editor} />
-      </div>
+      </DrawIn>
     </div>
   );
 }
@@ -376,7 +342,6 @@ export default function About() {
         active={active}
         runId={runId}
         reducedMotion={reducedMotion}
-        scale={scale}
         schedule={schedule}
         typingFinishTime={typingFinishTime}
       />

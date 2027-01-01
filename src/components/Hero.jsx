@@ -3,15 +3,13 @@ import { FaFacebookF, FaGithub, FaInstagram, FaLinkedinIn } from 'react-icons/fa
 import { useReplayOnView } from '../hooks/useReplayOnView.js';
 import { buildPortraitParticles, loadImage } from '../utils/portrait.js';
 import {
-  BUILD_INS,
   DESIGN_H,
   DESIGN_W,
   TRACING_LINES,
   easeOutCubic,
-  getBuildInState,
   progressBetween,
 } from '../utils/timeline.js';
-import SelectionOverlay from './SelectionOverlay.jsx';
+import DrawIn from './DrawIn.jsx';
 import './Hero.css';
 
 const SOCIAL_LINKS = [
@@ -40,16 +38,7 @@ function HeroContent({
 }) {
   const canvasRef = useRef(null);
   const introSkRef = useRef(null);
-  const greetingRef = useRef(null);
-  const headline1Ref = useRef(null);
-  const headline2Ref = useRef(null);
-  const headline3Ref = useRef(null);
-  const rolesRef = useRef(null);
-  const descriptionRef = useRef(null);
-  const buttonRef = useRef(null);
   const socialColRef = useRef(null);
-
-  const [overlayState, setOverlayState] = useState(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -61,7 +50,6 @@ function HeroContent({
         introSkRef.current.style.opacity = '0';
         introSkRef.current.style.visibility = 'hidden';
       }
-      setOverlayState(null);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       return;
     }
@@ -77,7 +65,6 @@ function HeroContent({
     let startTimestamp = null;
     let pausedAt = null;
     let accumulatedPause = 0;
-    let buildInsCleared = reducedMotion;
 
     // Skip only the "SK" intro after the first load
     const showSkIntro = runId === 1 && !reducedMotion;
@@ -273,44 +260,6 @@ function HeroContent({
         }
       }
 
-      // 5. DOM Build-in elements
-      const gState = getBuildInState(t, BUILD_INS.greeting, reducedMotion);
-      const h1State = getBuildInState(t, BUILD_INS.headline1, reducedMotion);
-      const h2State = getBuildInState(t, BUILD_INS.headline2, reducedMotion);
-      const h3State = getBuildInState(t, BUILD_INS.headline3, reducedMotion);
-      const rState = getBuildInState(t, BUILD_INS.roles, reducedMotion);
-      const dState = getBuildInState(t, BUILD_INS.description, reducedMotion);
-      const bState = getBuildInState(t, BUILD_INS.button, reducedMotion);
-
-      const applyTransform = (ref, s) => {
-        if (!ref.current) return;
-        ref.current.style.opacity = String(s.opacity);
-        ref.current.style.transform = `translate3d(${s.dx * scale}px, ${s.dy * scale}px, 0)`;
-      };
-
-      applyTransform(greetingRef, gState);
-      applyTransform(headline1Ref, h1State);
-      applyTransform(headline2Ref, h2State);
-      applyTransform(headline3Ref, h3State);
-      applyTransform(rolesRef, rState);
-      applyTransform(descriptionRef, dState);
-      applyTransform(buttonRef, bState);
-
-      if (!reducedMotion && t >= 1.95 && t <= 5.4) {
-        setOverlayState({
-          greeting: gState,
-          headline1: h1State,
-          headline2: h2State,
-          headline3: h3State,
-          roles: rState,
-          description: dState,
-          button: bState,
-        });
-      } else if (!buildInsCleared && (t > 5.4 || reducedMotion)) {
-        buildInsCleared = true;
-        setOverlayState(null);
-      }
-
       if (!reducedMotion) {
         rafId = requestAnimationFrame(renderFrame);
       }
@@ -366,6 +315,8 @@ function HeroContent({
     mouseRef,
   ]);
 
+  const showSkIntro = runId === 1 && !reducedMotion;
+
   return (
     <div className="hero-inner">
       {/* Background canvas for tracing lines & particle portrait */}
@@ -382,53 +333,88 @@ function HeroContent({
       {/* Design-space stage */}
       <div className="hero-stage">
         {/* Red line (64..108, y=139) + Greeting (128, 132) */}
-        <div ref={greetingRef} className="hero-greeting-row">
+        <DrawIn
+          className="hero-greeting-row"
+          delay={showSkIntro ? 2.0 : 0.75}
+          active={active}
+          runId={runId}
+          reducedMotion={reducedMotion}
+        >
           <span className="greeting-line" aria-hidden="true" />
           <span className="greeting-hello">HELLO, I&apos;M</span>
           <span className="greeting-name">SAI KARTHIK</span>
-          <SelectionOverlay state={overlayState?.greeting} />
-        </div>
+        </DrawIn>
 
         {/* Stacked 92px Headline */}
-        <div ref={headline1Ref} className="hero-headline hero-headline-1">
+        <DrawIn
+          className="hero-headline hero-headline-1"
+          delay={showSkIntro ? 2.4 : 1.15}
+          active={active}
+          runId={runId}
+          reducedMotion={reducedMotion}
+        >
           <span>I TURN REAL</span>
-          <SelectionOverlay state={overlayState?.headline1} />
-        </div>
-        <div ref={headline2Ref} className="hero-headline hero-headline-2">
+        </DrawIn>
+        <DrawIn
+          className="hero-headline hero-headline-2"
+          delay={showSkIntro ? 2.7 : 1.45}
+          active={active}
+          runId={runId}
+          reducedMotion={reducedMotion}
+        >
           <span>PROBLEMS</span>
-          <SelectionOverlay state={overlayState?.headline2} />
-        </div>
-        <div ref={headline3Ref} className="hero-headline hero-headline-3">
+        </DrawIn>
+        <DrawIn
+          className="hero-headline hero-headline-3"
+          delay={showSkIntro ? 3.0 : 1.75}
+          active={active}
+          runId={runId}
+          reducedMotion={reducedMotion}
+        >
           <span>INTO SOFTWARE</span>
-          <SelectionOverlay state={overlayState?.headline3} />
-        </div>
+        </DrawIn>
 
         {/* Roles line (64, 479) */}
-        <div ref={rolesRef} className="hero-roles">
+        <DrawIn
+          className="hero-roles"
+          delay={showSkIntro ? 3.4 : 2.15}
+          active={active}
+          runId={runId}
+          reducedMotion={reducedMotion}
+        >
           <span>FULL STACK DEVELOPER</span>
           <span className="role-slash">/</span>
           <span>AI ENTHUSIAST</span>
           <span className="role-slash">/</span>
           <span>PROBLEM SOLVER</span>
-          <SelectionOverlay state={overlayState?.roles} />
-        </div>
+        </DrawIn>
 
         {/* Description (64, 522) */}
-        <div ref={descriptionRef} className="hero-description">
+        <DrawIn
+          className="hero-description"
+          delay={showSkIntro ? 3.6 : 2.35}
+          active={active}
+          runId={runId}
+          reducedMotion={reducedMotion}
+        >
           <p>
             From a customer app for my family&apos;s tailoring shop to AI for
             plankton detection and water quality monitoring.
           </p>
-          <SelectionOverlay state={overlayState?.description} />
-        </div>
+        </DrawIn>
 
         {/* Button "Explore my work" (64, 596, 204x48) */}
-        <div ref={buttonRef} className="hero-cta-wrap">
+        <DrawIn
+          className="hero-cta-wrap"
+          delay={showSkIntro ? 3.9 : 2.65}
+          active={active}
+          runId={runId}
+          reducedMotion={reducedMotion}
+        >
           <a href="#projects" className="hero-cta">
             Explore my work
           </a>
-          <SelectionOverlay state={overlayState?.button} />
-        </div>
+        </DrawIn>
 
         {/* Social Icons */}
         <aside

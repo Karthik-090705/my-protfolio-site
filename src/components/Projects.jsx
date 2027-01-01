@@ -10,12 +10,12 @@ import { DOOR_ICON_SIZE, buildDoorIconDots } from '../utils/doorIcons.js';
 import {
   DESIGN_H,
   DESIGN_W,
-  getBuildInState,
+  easeOutCubic,
+  progressBetween,
 } from '../utils/timeline.js';
-import SelectionOverlay from './SelectionOverlay.jsx';
+import DrawIn from './DrawIn.jsx';
 import './Projects.css';
 
-const HEADING_BUILD_IN = { start: 0.3, offsetX: -40, offsetY: 20 };
 const DOOR_BUILD_STARTS = [0.7, 1.0, 1.3, 1.6];
 
 function parseDoorFromHash() {
@@ -222,13 +222,11 @@ function ProjectsContent({
   stageX,
   initialDoorId,
 }) {
-  const headingRef = useRef(null);
   const doorWrapRefs = useRef([]);
   const doorBtnRefs = useRef([]);
   const closeBtnRef = useRef(null);
   const timersRef = useRef([]);
 
-  const [overlayState, setOverlayState] = useState(null);
   const [phase, setPhase] = useState(() =>
     initialDoorId ? 'room' : 'hall'
   ); // 'hall' | 'swinging' | 'zooming' | 'room' | 'closing-cards' | 'closing-zoom' | 'closing-door'
@@ -245,28 +243,20 @@ function ProjectsContent({
     return () => clearPhaseTimers();
   }, [clearPhaseTimers]);
 
-  // Entrance build-in animation (heading + 4 doors 0.3s apart)
+  // Entrance animation for the 4 doors (heading uses DrawIn; doors fade cleanly without wrapping dot icons)
   useEffect(() => {
     if (reducedMotion || initialDoorId) {
-      if (headingRef.current) {
-        headingRef.current.style.opacity = '1';
-        headingRef.current.style.transform = 'translate3d(0, 0, 0)';
-      }
       doorWrapRefs.current.forEach((el) => {
         if (!el) return;
         el.style.opacity = '1';
-        el.style.transform = 'translate3d(0, 0, 0)';
       });
-      setOverlayState(null);
       return;
     }
 
     if (!active || runId === 0) {
-      if (headingRef.current) headingRef.current.style.opacity = '0';
       doorWrapRefs.current.forEach((el) => {
         if (el) el.style.opacity = '0';
       });
-      setOverlayState(null);
       return;
     }
 
@@ -275,7 +265,6 @@ function ProjectsContent({
     let isDocVisible = !document.hidden;
     let pausedAt = null;
     let accumulatedPause = 0;
-    let overlaysCleared = false;
 
     const renderFrame = (now) => {
       if (!isDocVisible) {
@@ -286,30 +275,13 @@ function ProjectsContent({
       if (startTimestamp === null) startTimestamp = now;
       const t = (now - startTimestamp - accumulatedPause) / 1000;
 
-      const hState = getBuildInState(t, HEADING_BUILD_IN, false);
-      if (headingRef.current) {
-        headingRef.current.style.opacity = String(hState.opacity);
-        headingRef.current.style.transform = `translate3d(${hState.dx * scale}px, ${hState.dy * scale}px, 0)`;
-      }
-
-      const dStates = DOOR_BUILD_STARTS.map((start) =>
-        getBuildInState(t, { start, offsetX: 0, offsetY: 56 }, false)
-      );
-      dStates.forEach((st, idx) => {
+      DOOR_BUILD_STARTS.forEach((start, idx) => {
         const el = doorWrapRefs.current[idx];
         if (!el) return;
-        el.style.opacity = String(st.opacity);
-        el.style.transform = `translate3d(${st.dx * scale}px, ${st.dy * scale}px, 0)`;
+        el.style.opacity = String(easeOutCubic(progressBetween(t, start, start + 0.45)));
       });
 
-      if (t <= 3.1) {
-        setOverlayState({ heading: hState, doors: dStates });
-      } else if (!overlaysCleared) {
-        overlaysCleared = true;
-        setOverlayState(null);
-      }
-
-      if (t <= 3.3) {
+      if (t <= 2.2) {
         rafId = requestAnimationFrame(renderFrame);
       }
     };
@@ -512,21 +484,28 @@ function ProjectsContent({
             }
           >
             {/* Header */}
-            <div ref={headingRef} className="proj-header">
-              <div className="proj-header-left">
-                <div className="proj-label-row">
-                  <span className="proj-label-line" aria-hidden="true" />
-                  <span className="proj-label-text">PROJECTS</span>
+            <DrawIn
+              className="proj-header"
+              delay={0.3}
+              active={active}
+              runId={runId}
+              reducedMotion={reducedMotion || Boolean(initialDoorId)}
+            >
+              <div className="proj-header-inner">
+                <div className="proj-header-left">
+                  <div className="proj-label-row">
+                    <span className="proj-label-line" aria-hidden="true" />
+                    <span className="proj-label-text">PROJECTS</span>
+                  </div>
+                  <h2 className="proj-heading">
+                    <span className="proj-heading-pick">PICK A </span>
+                    <span className="proj-heading-door">DOOR</span>
+                  </h2>
                 </div>
-                <h2 className="proj-heading">
-                  <span className="proj-heading-pick">PICK A </span>
-                  <span className="proj-heading-door">DOOR</span>
-                </h2>
-              </div>
 
-              <p className="proj-subtitle">Open one to see what I built</p>
-              <SelectionOverlay state={overlayState?.heading} />
-            </div>
+                <p className="proj-subtitle">Open one to see what I built</p>
+              </div>
+            </DrawIn>
 
             {/* Four Doors */}
             <div className="proj-doors-grid">
@@ -594,8 +573,6 @@ function ProjectsContent({
                         )}
                       </button>
                     </div>
-
-                    <SelectionOverlay state={overlayState?.doors?.[idx]} />
                   </div>
                 );
               })}

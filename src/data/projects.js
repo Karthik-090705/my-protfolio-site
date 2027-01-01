@@ -15,7 +15,7 @@ export const PROJECTS = [
     tags: ['React', 'Node.js', 'MongoDB', 'Firebase'],
     doors: ['web', 'ai'],
     image: '',
-    github: '',
+    github: 'https://github.com/Karthik-090705',
     demo: '',
   },
   {
@@ -26,7 +26,7 @@ export const PROJECTS = [
     tags: ['Full stack'],
     doors: ['web'],
     image: '',
-    github: '',
+    github: 'https://github.com/Karthik-090705',
     demo: '',
   },
   {
@@ -38,7 +38,7 @@ export const PROJECTS = [
     tags: ['AI', 'Hackathon 2K26'],
     doors: ['web', 'ai'],
     image: '',
-    github: '',
+    github: 'https://github.com/Karthik-090705',
     demo: '',
   },
   {
@@ -46,10 +46,10 @@ export const PROJECTS = [
     name: 'Tailoring Shop App',
     initials: 'TS',
     description: 'Customer profiles, measurements and order tracking.',
-    tags: ['In progress'],
+    tags: ['Completed'],
     doors: ['web', 'apps'],
     image: '',
-    github: '',
+    github: 'https://github.com/Karthik-090705',
     demo: '',
   },
   {
@@ -60,7 +60,7 @@ export const PROJECTS = [
     tags: ['Final year project'],
     doors: ['ai', 'python'],
     image: '',
-    github: '',
+    github: 'https://github.com/Karthik-090705',
     demo: '',
   },
   {
@@ -71,8 +71,20 @@ export const PROJECTS = [
     tags: ['App'],
     doors: ['apps'],
     image: '',
-    github: '',
+    github: 'https://github.com/Karthik-090705',
     demo: '',
+  },
+  {
+    id: 'inboxaegis',
+    name: 'InboxAegis',
+    initials: 'IA',
+    description:
+      'An intelligent email spam detection system that classifies emails as spam or legitimate, ensuring a cleaner and safer inbox.',
+    tags: ['Machine Learning', 'NLP', 'Spam Detection'],
+    doors: ['ai', 'python'],
+    image: '',
+    github: 'https://github.com/Karthik-090705',
+    demo: 'https://inboxaegis-web.onrender.com/',
   },
 ];
 

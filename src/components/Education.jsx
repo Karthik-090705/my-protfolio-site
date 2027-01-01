@@ -4,7 +4,6 @@ import {
   DESIGN_H,
   DESIGN_W,
   easeOutCubic,
-  getBuildInState,
   progressBetween,
 } from '../utils/timeline.js';
 import {
@@ -14,10 +13,9 @@ import {
   buildYearDots,
   evalSegmentCurve,
 } from '../utils/educationDots.js';
-import SelectionOverlay, { ArrowCursorSvg } from './SelectionOverlay.jsx';
+import DrawIn from './DrawIn.jsx';
+import { ArrowCursorSvg } from './SelectionOverlay.jsx';
 import './Education.css';
-
-const HEADING_BUILD_IN = { start: 0.3, offsetX: -40, offsetY: 20 };
 
 const CARDS = [
   {
@@ -102,12 +100,9 @@ function EducationContent({
   mouseRef,
 }) {
   const canvasRef = useRef(null);
-  const headingRef = useRef(null);
-  const cardRefs = useRef([]);
   const hoveredCardRef = useRef(-1);
 
   const [hoveredCard, setHoveredCard] = useState(-1);
-  const [overlayState, setOverlayState] = useState(null);
   const [drawCursor, setDrawCursor] = useState(null);
   const [gradOpacity, setGradOpacity] = useState(reducedMotion ? 1 : 0);
 
@@ -128,11 +123,6 @@ function EducationContent({
     const ctx = canvas.getContext('2d');
 
     if (!reducedMotion && (!active || runId === 0)) {
-      if (headingRef.current) headingRef.current.style.opacity = '0';
-      cardRefs.current.forEach((el) => {
-        if (el) el.style.opacity = '0';
-      });
-      setOverlayState(null);
       setDrawCursor(null);
       setGradOpacity(0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -157,7 +147,6 @@ function EducationContent({
     let isDocVisible = !document.hidden;
     let pausedAt = null;
     let accumulatedPause = 0;
-    let lastOverlayActive = true;
 
     const syncCanvasSize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -183,39 +172,7 @@ function EducationContent({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, viewport.w, viewport.h);
 
-      // 1. Heading & Cards build-ins
-      const hState = getBuildInState(t, HEADING_BUILD_IN, reducedMotion);
-      if (headingRef.current) {
-        headingRef.current.style.opacity = String(hState.opacity);
-        headingRef.current.style.transform = `translate3d(${hState.dx * scale}px, ${hState.dy * scale}px, 0)`;
-      }
-
-      const cardStates = CARDS.map((c) =>
-        getBuildInState(
-          t,
-          { start: c.buildStart, offsetX: c.offsetX, offsetY: c.offsetY },
-          reducedMotion
-        )
-      );
-      cardStates.forEach((s, idx) => {
-        const el = cardRefs.current[idx];
-        if (!el) return;
-        el.style.opacity = String(s.opacity);
-        const lift = !isMobile && hoveredCardRef.current === idx ? -6 * scale : 0;
-        el.style.transform = `translate3d(${s.dx * scale}px, ${s.dy * scale + lift}px, 0)`;
-      });
-
-      if (!reducedMotion && t <= 7.8) {
-        setOverlayState({
-          heading: hState,
-          cards: cardStates,
-        });
-      } else if (lastOverlayActive) {
-        lastOverlayActive = false;
-        setOverlayState(null);
-      }
-
-      // 2. Desktop S-curve canvas dots, connectors, nodes, dashed graduation line
+      // Desktop S-curve canvas dots, connectors, nodes, dashed graduation line
       if (!isMobile) {
         // Determine segment drawing progress & large white drawing cursor position
         const segProgress = SEG_WINDOWS.map(([s, e]) =>
@@ -531,7 +488,13 @@ function EducationContent({
 
       <div className="edu-stage">
         {/* Red line + "EDUCATION" at (64, 59) + "MY JOURNEY" at (62, 88) */}
-        <div ref={headingRef} className="edu-header">
+        <DrawIn
+          className="edu-header"
+          delay={0.3}
+          active={active}
+          runId={runId}
+          reducedMotion={reducedMotion}
+        >
           <div className="edu-label-row">
             <span className="edu-label-line" aria-hidden="true" />
             <span className="edu-label-text">EDUCATION</span>
@@ -540,21 +503,21 @@ function EducationContent({
             <span className="edu-heading-my">MY </span>
             <span className="edu-heading-journey">JOURNEY</span>
           </h2>
-          <SelectionOverlay state={overlayState?.heading} />
-        </div>
+        </DrawIn>
 
         {/* Mobile vertical timeline rail */}
         {isMobile && <div className="edu-mobile-rail" aria-hidden="true" />}
 
         {/* Three Education Cards */}
         {CARDS.map((card, idx) => (
-          <article
+          <DrawIn
             key={card.id}
-            ref={(el) => {
-              cardRefs.current[idx] = el;
-            }}
-            className={`edu-card edu-card--${idx + 1} ${
-              hoveredCard === idx ? 'edu-card--hovered' : ''
+            delay={card.buildStart}
+            active={active}
+            runId={runId}
+            reducedMotion={reducedMotion}
+            className={`edu-card-slot ${
+              hoveredCard === idx ? 'edu-card-slot--hovered' : ''
             }`}
             style={
               isMobile
@@ -564,21 +527,26 @@ function EducationContent({
                     top: `calc(${card.y}px * var(--scale))`,
                   }
             }
-            onMouseEnter={() => handleCardEnter(idx)}
-            onMouseLeave={handleCardLeave}
           >
-            {isMobile && <span className="edu-mobile-node" aria-hidden="true" />}
-            <div className="edu-card-top">
-              <span className="edu-card-year">{card.year}</span>
-              <span className={`edu-card-badge edu-card-badge--${card.badgeTone}`}>
-                {card.badge}
-              </span>
-            </div>
-            <h3 className="edu-card-title">{card.title}</h3>
-            <p className="edu-card-school">{card.school}</p>
-            <p className="edu-card-state">{card.state}</p>
-            <SelectionOverlay state={overlayState?.cards?.[idx]} />
-          </article>
+            <article
+              className={`edu-card edu-card--${idx + 1} ${
+                hoveredCard === idx ? 'edu-card--hovered' : ''
+              }`}
+              onMouseEnter={() => handleCardEnter(idx)}
+              onMouseLeave={handleCardLeave}
+            >
+              {isMobile && <span className="edu-mobile-node" aria-hidden="true" />}
+              <div className="edu-card-top">
+                <span className="edu-card-year">{card.year}</span>
+                <span className={`edu-card-badge edu-card-badge--${card.badgeTone}`}>
+                  {card.badge}
+                </span>
+              </div>
+              <h3 className="edu-card-title">{card.title}</h3>
+              <p className="edu-card-school">{card.school}</p>
+              <p className="edu-card-state">{card.state}</p>
+            </article>
+          </DrawIn>
         ))}
 
         {/* GRADUATION label just below (1250, 295) */}

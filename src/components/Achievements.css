@@ -1,0 +1,369 @@
+.achievements {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  background-color: #000000;
+  color: #f2f0eb;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+.ac-stage {
+  position: relative;
+  width: var(--stage-w);
+  min-height: 100svh;
+  margin-left: var(--stage-x);
+  padding: calc(74px * var(--scale)) calc(52px * var(--scale)) calc(48px * var(--scale));
+  display: grid;
+  grid-template-columns: calc(350px * var(--scale)) 1fr;
+  gap: calc(36px * var(--scale));
+  align-items: center;
+}
+
+/* Left column */
+.ac-left {
+  display: flex;
+  flex-direction: column;
+  gap: calc(22px * var(--scale));
+}
+
+.ac-label-row {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: calc(10px * var(--scale));
+}
+
+.ac-label-line {
+  display: inline-block;
+  width: calc(44px * var(--scale));
+  height: calc(3px * var(--scale));
+  margin-right: calc(16px * var(--scale));
+  background-color: #ff2e3e;
+  flex-shrink: 0;
+}
+
+.ac-label-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: calc(15px * var(--scale));
+  line-height: 1;
+  letter-spacing: calc(3px * var(--scale));
+  color: #ff2e3e;
+}
+
+.ac-heading {
+  font-family: 'Inter', sans-serif;
+  font-weight: 900;
+  font-size: calc(64px * var(--scale));
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+}
+
+.ac-heading-white {
+  color: #f2f0eb;
+}
+
+.ac-heading-red {
+  color: #ff2e3e;
+}
+
+.ac-desc {
+  font-size: calc(15px * var(--scale));
+  line-height: calc(22px * var(--scale));
+  color: #969490;
+  max-width: calc(300px * var(--scale));
+}
+
+.ac-legend {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10px * var(--scale));
+}
+
+.ac-legend-row {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10px * var(--scale));
+  font-size: calc(14px * var(--scale));
+  color: #f2f0eb;
+}
+
+.ac-legend-dot {
+  width: calc(14px * var(--scale));
+  height: calc(14px * var(--scale));
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ac-legend-dot--solid {
+  background-color: #ff2e3e;
+}
+
+.ac-legend-dot--dark {
+  background-color: #0e0a0b;
+  border: 2px solid #ff2e3e;
+}
+
+/* Right column: Dotted jar & physics balls */
+.ac-jar-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.ac-jar-inner {
+  position: relative;
+  width: calc(784px * var(--scale));
+  height: calc(540px * var(--scale));
+}
+
+.ac-jar-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.ac-balls-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ac-ball-btn {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: #f2f0eb;
+  font-family: 'Inter', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: filter 0.18s ease;
+}
+
+.ac-ball-btn:hover,
+.ac-ball-btn:focus-visible {
+  filter: brightness(1.25);
+  outline: 2px solid #f2f0eb;
+  outline-offset: 2px;
+}
+
+.ac-ball-title {
+  font-weight: 900;
+  font-size: calc(15px * var(--scale));
+  line-height: 1.1;
+  color: #f2f0eb;
+}
+
+.ac-ball-sub {
+  font-weight: 400;
+  font-size: calc(11px * var(--scale));
+  line-height: 1.2;
+  color: #d6d4d0;
+  margin-top: 2px;
+}
+
+/* Modal Popup (0.55s smooth fade & scale) */
+.ac-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 80;
+  animation: acModalBgIn 0.35s ease forwards;
+}
+
+@keyframes acModalBgIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.ac-modal-card {
+  position: relative;
+  width: min(760px, 100%);
+  border-radius: 18px;
+  background-color: #0e0a0b;
+  border: 2px solid #ff2e3e;
+  padding: 20px;
+  box-shadow: 0 24px 64px rgba(255, 46, 62, 0.24);
+  animation: acModalScaleIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes acModalScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.ac-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 46, 62, 0.6);
+  background-color: rgba(14, 10, 11, 0.9);
+  color: #f2f0eb;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ac-modal-close:hover,
+.ac-modal-close:focus-visible {
+  background-color: #ff2e3e;
+  outline: none;
+}
+
+.ac-modal-img-wrap {
+  width: 100%;
+  max-height: 70vh;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ac-modal-img {
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+  display: block;
+}
+
+.ac-modal-text-card {
+  padding: 40px 24px;
+  border-radius: 12px;
+  background-color: #160a0c;
+  border: 1px solid #3c141a;
+  text-align: center;
+}
+
+.ac-modal-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background-color: rgba(255, 46, 62, 0.16);
+  border: 1px solid #ff2e3e;
+  color: #ff2e3e;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+}
+
+.ac-modal-detail {
+  font-size: 18px;
+  line-height: 1.5;
+  color: #f2f0eb;
+}
+
+.ac-modal-caption {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.ac-modal-title {
+  font-weight: 900;
+  font-size: 20px;
+  color: #f2f0eb;
+}
+
+.ac-modal-sub {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #969490;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-modal-backdrop,
+  .ac-modal-card {
+    animation: none;
+  }
+}
+
+/* Mobile (<768px): single column, no sideways scroll */
+.achievements--mobile .ac-stage {
+  width: 100%;
+  margin: 0;
+  padding: 68px 16px 56px;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+.achievements--mobile .ac-label-line {
+  width: 32px;
+  height: 2.5px;
+  margin-right: 12px;
+}
+
+.achievements--mobile .ac-label-text {
+  font-size: 12px;
+  letter-spacing: 2.5px;
+}
+
+.achievements--mobile .ac-heading {
+  font-size: clamp(34px, 10.5vw, 48px);
+}
+
+.achievements--mobile .ac-desc {
+  font-size: 14px;
+  line-height: 20px;
+  max-width: none;
+}
+
+.achievements--mobile .ac-legend-row {
+  font-size: 13px;
+}
+
+.achievements--mobile .ac-legend-dot {
+  width: 12px;
+  height: 12px;
+}
+
+.achievements--mobile .ac-jar-inner {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 784 / 540;
+}
+
+.achievements--mobile .ac-ball-title {
+  font-size: 10px;
+}
+
+.achievements--mobile .ac-ball-sub {
+  font-size: 8px;
+}

@@ -22,11 +22,12 @@
   left: calc(62px * var(--scale));
   right: calc(62px * var(--scale));
   top: calc(56px * var(--scale));
+}
+
+.svc-header-inner {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  opacity: 0;
-  will-change: transform, opacity;
 }
 
 .svc-label-row {
@@ -243,6 +244,9 @@
   left: auto;
   right: auto;
   top: auto;
+}
+
+.services--mobile .svc-header-inner {
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import About from './components/About.jsx';
+import Achievements from './components/Achievements.jsx';
+import Contact from './components/Contact.jsx';
 import CursorTrail from './components/CursorTrail.jsx';
 import Education from './components/Education.jsx';
 import Hero from './components/Hero.jsx';
@@ -51,8 +53,8 @@ export default function App() {
       <Skills />
       <Projects />
       <Services />
-      <section id="achievements" style={{ minHeight: '100svh', background: '#000000' }} />
-      <section id="contact" style={{ minHeight: '100svh', background: '#000000' }} />
+      <Achievements />
+      <Contact />
     </main>
   );
 }

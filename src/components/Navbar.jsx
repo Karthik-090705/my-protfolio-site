@@ -9,7 +9,7 @@ const NAV_ITEMS = [
   { label: 'Skills', href: '#skills' },
   { label: 'Projects', href: '#projects' },
   { label: 'Services', href: '#services' },
-  { label: 'Achievements', href: '#achievements' },
+  { label: 'A&C', href: '#achievements' },
   { label: 'Contact', href: '#contact', isContact: true },
 ];
 

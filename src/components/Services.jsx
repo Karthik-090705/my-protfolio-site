@@ -5,13 +5,10 @@ import {
   DESIGN_H,
   DESIGN_W,
   easeOutCubic,
-  getBuildInState,
   progressBetween,
 } from '../utils/timeline.js';
-import SelectionOverlay from './SelectionOverlay.jsx';
+import DrawIn from './DrawIn.jsx';
 import './Services.css';
-
-const HEADING_BUILD_IN = { start: 0.3, offsetX: -40, offsetY: 20 };
 
 const SERVICES = [
   {
@@ -142,12 +139,10 @@ function ServiceDotIcon({ dots, assembleStart, elapsed, reducedMotion }) {
   );
 }
 
-function ServicesContent({ active, runId, reducedMotion, isMobile, scale }) {
-  const headingRef = useRef(null);
+function ServicesContent({ active, runId, reducedMotion, isMobile }) {
   const panelRefs = useRef([]);
   const isPausedRef = useRef(false);
 
-  const [overlayState, setOverlayState] = useState(null);
   const [elapsed, setElapsed] = useState(reducedMotion ? 10 : 0);
   const [openIdx, setOpenIdx] = useState(0);
   const [progressPct, setProgressPct] = useState(0);
@@ -160,29 +155,21 @@ function ServicesContent({ active, runId, reducedMotion, isMobile, scale }) {
     []
   );
 
-  // Build-in animation loop (heading + 5 panels + icon dot assembly)
+  // Panel fade-in & icon dot assembly loop (heading uses DrawIn)
   useEffect(() => {
     if (reducedMotion) {
-      if (headingRef.current) {
-        headingRef.current.style.opacity = '1';
-        headingRef.current.style.transform = 'translate3d(0, 0, 0)';
-      }
       panelRefs.current.forEach((el) => {
         if (!el) return;
         el.style.opacity = '1';
-        el.style.transform = 'translate3d(0, 0, 0)';
       });
-      setOverlayState(null);
       setElapsed(10);
       return;
     }
 
     if (!active || runId === 0) {
-      if (headingRef.current) headingRef.current.style.opacity = '0';
       panelRefs.current.forEach((el) => {
         if (el) el.style.opacity = '0';
       });
-      setOverlayState(null);
       setElapsed(0);
       return;
     }
@@ -192,7 +179,6 @@ function ServicesContent({ active, runId, reducedMotion, isMobile, scale }) {
     let isDocVisible = !document.hidden;
     let pausedAt = null;
     let accumulatedPause = 0;
-    let overlaysCleared = false;
 
     const renderFrame = (now) => {
       if (!isDocVisible) {
@@ -203,34 +189,15 @@ function ServicesContent({ active, runId, reducedMotion, isMobile, scale }) {
       if (startTimestamp === null) startTimestamp = now;
       const t = (now - startTimestamp - accumulatedPause) / 1000;
 
-      const hState = getBuildInState(t, HEADING_BUILD_IN, false);
-      if (headingRef.current) {
-        headingRef.current.style.opacity = String(hState.opacity);
-        headingRef.current.style.transform = `translate3d(${hState.dx * scale}px, ${hState.dy * scale}px, 0)`;
-      }
-
-      const pStates = SERVICES.map((s) =>
-        getBuildInState(
-          t,
-          { start: s.buildStart, offsetX: 0, offsetY: 42 },
-          false
-        )
-      );
-      pStates.forEach((st, idx) => {
+      SERVICES.forEach((s, idx) => {
         const el = panelRefs.current[idx];
         if (!el) return;
-        el.style.opacity = String(st.opacity);
-        el.style.transform = `translate3d(${st.dx * scale}px, ${st.dy * scale}px, 0)`;
+        el.style.opacity = String(
+          easeOutCubic(progressBetween(t, s.buildStart, s.buildStart + 0.45))
+        );
       });
 
-      if (t <= 3.9) {
-        setOverlayState({ heading: hState, panels: pStates });
-        setElapsed(t);
-      } else if (!overlaysCleared) {
-        overlaysCleared = true;
-        setOverlayState(null);
-        setElapsed(t);
-      }
+      setElapsed(t);
 
       if (t <= 4.1) {
         rafId = requestAnimationFrame(renderFrame);
@@ -259,7 +226,7 @@ function ServicesContent({ active, runId, reducedMotion, isMobile, scale }) {
       if (rafId) cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [active, runId, reducedMotion, scale]);
+  }, [active, runId, reducedMotion]);
 
   // Cycle open panel every 1.9s after build-in settles; pause on hover/tap
   useEffect(() => {
@@ -305,24 +272,30 @@ function ServicesContent({ active, runId, reducedMotion, isMobile, scale }) {
   return (
     <div className="svc-stage">
       {/* Header row */}
-      <div ref={headingRef} className="svc-header">
-        <div className="svc-header-left">
-          <div className="svc-label-row">
-            <span className="svc-label-line" aria-hidden="true" />
-            <span className="svc-label-text">SERVICES</span>
+      <DrawIn
+        className="svc-header"
+        delay={0.3}
+        active={active}
+        runId={runId}
+        reducedMotion={reducedMotion}
+      >
+        <div className="svc-header-inner">
+          <div className="svc-header-left">
+            <div className="svc-label-row">
+              <span className="svc-label-line" aria-hidden="true" />
+              <span className="svc-label-text">SERVICES</span>
+            </div>
+            <h2 className="svc-heading">
+              <span className="svc-heading-what">WHAT I </span>
+              <span className="svc-heading-offer">OFFER</span>
+            </h2>
           </div>
-          <h2 className="svc-heading">
-            <span className="svc-heading-what">WHAT I </span>
-            <span className="svc-heading-offer">OFFER</span>
-          </h2>
+
+          <p className="svc-subtitle">
+            Ideas and collaborations I can help bring to life
+          </p>
         </div>
-
-        <p className="svc-subtitle">
-          Ideas and collaborations I can help bring to life
-        </p>
-
-        <SelectionOverlay state={overlayState?.heading} />
-      </div>
+      </DrawIn>
 
       {/* Five vertical panels (accordion on mobile) */}
       <div
@@ -387,8 +360,6 @@ function ServicesContent({ active, runId, reducedMotion, isMobile, scale }) {
               ) : (
                 <span className="svc-short-label">{svc.shortLabel}</span>
               )}
-
-              <SelectionOverlay state={overlayState?.panels?.[idx]} />
             </button>
           );
         })}
@@ -454,7 +425,6 @@ export default function Services() {
         runId={runId}
         reducedMotion={reducedMotion}
         isMobile={isMobile}
-        scale={scale}
       />
     </section>
   );

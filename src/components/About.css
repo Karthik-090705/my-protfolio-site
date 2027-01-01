@@ -21,10 +21,11 @@
   position: absolute;
   left: calc(64px * var(--scale));
   top: calc(50px * var(--scale));
+}
+
+.about-label-row .drawin-content {
   display: inline-flex;
   align-items: center;
-  opacity: 0;
-  will-change: transform, opacity;
 }
 
 .about-label-line {
@@ -51,8 +52,6 @@
   position: absolute;
   left: calc(64px * var(--scale));
   top: calc(120px * var(--scale));
-  opacity: 0;
-  will-change: transform, opacity;
 }
 
 .about-heading {
@@ -72,8 +71,6 @@
   top: calc(232px * var(--scale));
   width: calc(416px * var(--scale));
   height: calc(390px * var(--scale));
-  opacity: 0;
-  will-change: transform, opacity;
 }
 
 /* 1. Bold paragraph at 86, 234 with 4px red bar at x=64 */
@@ -188,8 +185,6 @@
   top: calc(90px * var(--scale));
   width: calc(706px * var(--scale));
   height: calc(560px * var(--scale));
-  opacity: 0;
-  will-change: transform, opacity;
 }
 
 .about-editor {

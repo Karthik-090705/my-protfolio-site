@@ -89,6 +89,32 @@ const PROJECTS_SAFE_SPOTS = [
   { x: 1095, y: 680 },
 ];
 
+const CONTACT_SAFE_SPOTS = [
+  { x: 460, y: 105 },
+  { x: 615, y: 180 },
+  { x: 615, y: 360 },
+  { x: 615, y: 540 },
+  { x: 1245, y: 140 },
+  { x: 1245, y: 360 },
+  { x: 1245, y: 580 },
+  { x: 240, y: 675 },
+  { x: 760, y: 675 },
+  { x: 1020, y: 675 },
+];
+
+const ACHIEVEMENTS_SAFE_SPOTS = [
+  { x: 365, y: 105 },
+  { x: 365, y: 240 },
+  { x: 365, y: 400 },
+  { x: 220, y: 560 },
+  { x: 365, y: 620 },
+  { x: 620, y: 95 },
+  { x: 860, y: 95 },
+  { x: 1120, y: 95 },
+  { x: 1248, y: 360 },
+  { x: 860, y: 682 },
+];
+
 function generateSectionSpots(section) {
   const base =
     section === '#about'
@@ -101,6 +127,10 @@ function generateSectionSpots(section) {
       ? PROJECTS_SAFE_SPOTS
       : section === '#services'
       ? SERVICES_SAFE_SPOTS
+      : section === '#achievements'
+      ? ACHIEVEMENTS_SAFE_SPOTS
+      : section === '#contact'
+      ? CONTACT_SAFE_SPOTS
       : HERO_SAFE_SPOTS;
   return base.map((pt, i) => ({
     x: pt.x + (Math.random() - 0.5) * 26,

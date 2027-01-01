@@ -97,10 +97,11 @@
   position: absolute;
   left: calc(64px * var(--scale));
   top: calc(132px * var(--scale));
+}
+
+.hero-greeting-row .drawin-content {
   display: inline-flex;
   align-items: center;
-  opacity: 0;
-  will-change: transform, opacity;
 }
 
 .greeting-line {
@@ -143,8 +144,6 @@
   line-height: 0.96;
   letter-spacing: -0.025em;
   white-space: nowrap;
-  opacity: 0;
-  will-change: transform, opacity;
 }
 
 .hero-headline-1 {
@@ -167,9 +166,6 @@
   position: absolute;
   left: calc(64px * var(--scale));
   top: calc(479px * var(--scale));
-  display: inline-flex;
-  align-items: center;
-  gap: calc(12px * var(--scale));
   font-family: 'Inter', sans-serif;
   font-weight: 700;
   font-size: calc(12px * var(--scale));
@@ -177,8 +173,12 @@
   letter-spacing: calc(3px * var(--scale));
   color: #f2f0eb;
   white-space: nowrap;
-  opacity: 0;
-  will-change: transform, opacity;
+}
+
+.hero-roles .drawin-content {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(12px * var(--scale));
 }
 
 .role-slash {
@@ -196,8 +196,6 @@
   font-size: calc(16px * var(--scale));
   line-height: calc(26px * var(--scale));
   color: #969490;
-  opacity: 0;
-  will-change: transform, opacity;
 }
 
 /* Button "Explore my work" (64, 596, 204x48, solid red pill, white 14px 700) */
@@ -207,8 +205,6 @@
   top: calc(596px * var(--scale));
   width: calc(204px * var(--scale));
   height: calc(48px * var(--scale));
-  opacity: 0;
-  will-change: transform, opacity;
 }
 
 .hero-cta {
